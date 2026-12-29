@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أناقة — ملابس وإكسسوارات وساعات وهدايا</title>
+  <meta name="description" content="متجر أناقة: ملابس، إكسسوارات، ساعات، هدايا. توصيل سريع ودفع عند الاستلام.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="announcement" id="announcement"></div>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo" id="logo">أناقة</a>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ابحث عن منتج...">
+        <button id="searchBtn">🔍</button>
+      </div>
+      <button class="cart-btn" id="cartBtn">
+        🛒 <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="categories" id="categories"></nav>
+
+  <main class="main">
+    <h2 class="section-title" id="sectionTitle">كل المنتجات</h2>
+    <div class="products-grid" id="productsGrid"></div>
+    <p class="empty-msg" id="emptyMsg" style="display:none;">لا توجد منتجات مطابقة.</p>
+  </main>
+
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h3>سلة التسوق</h3>
+      <button id="closeCart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="cart-total">المجموع: <span id="cartTotal">0</span> <span id="cartCurrency"></span></div>
+      <button class="checkout-btn" id="checkoutBtn">إتمام الطلب</button>
+    </div>
+  </aside>
+
+  <div class="modal-overlay" id="modalOverlay"></div>
+  <div class="modal" id="checkoutModal">
+    <div class="modal-header">
+      <h3>إتمام الطلب</h3>
+      <button id="closeModal">✕</button>
+    </div>
+    <form id="checkoutForm">
+      <label>الاسم الكامل *</label>
+      <input type="text" id="custName" required>
+      <label>رقم الهاتف *</label>
+      <input type="tel" id="custPhone" required>
+      <label>المدينة *</label>
+      <input type="text" id="custCity" required>
+      <label>العنوان بالتفصيل *</label>
+      <textarea id="custAddress" rows="2" required></textarea>
+      <label>ملاحظات (اختياري)</label>
+      <textarea id="custNotes" rows="2"></textarea>
+      <div class="order-summary" id="orderSummary"></div>
+      <button type="submit" class="submit-btn">إرسال الطلب عبر واتساب</button>
+    </form>
+  </div>
+
+  <a href="#" class="whatsapp-float" id="whatsappFloat" target="_blank">💬</a>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+
+  <!-- تحميل المنتجات من GitHub -->
+  <script>
+    fetch(`https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.productsPath}?t=${Date.now()}`)
+      .then(r => r.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          products = data;
+          renderProducts();
+          updateCartUI();
+        }
+      })
+      .catch(() => console.log("استخدام المنتجات الافتراضية"));
+  </script>
+</body>
+</html>
