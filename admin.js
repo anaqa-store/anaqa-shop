@@ -1,21 +1,38 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (نسخة نهائية كاملة)
+// admin.js — لوحة تحكم أناقة (نسخة جذرية نهائية)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
-
 let products = [];
 let settings = {};
 let currentImageBase64 = null;
 
-// ============================================
-// 1) تسجيل الدخول
-// ============================================
+function forceShowPanel() {
+  const lb = $('loginBox');
+  const ap = $('adminPanel');
+  const lo = $('logoutBtn');
+  if (lb) { lb.classList.add('hidden'); lb.style.display = 'none'; }
+  if (ap) { ap.classList.remove('hidden'); ap.style.display = 'block'; }
+  if (lo) lo.classList.remove('hidden');
+}
+
+function forceShowLogin() {
+  const lb = $('loginBox');
+  const ap = $('adminPanel');
+  const lo = $('logoutBtn');
+  if (lb) { lb.classList.remove('hidden'); lb.style.display = 'block'; }
+  if (ap) { ap.classList.add('hidden'); ap.style.display = 'none'; }
+  if (lo) lo.classList.add('hidden');
+}
+
 function initLogin() {
   const savedToken = localStorage.getItem('cf_gh_token');
   if (savedToken && $('ghToken')) $('ghToken').value = savedToken;
 
-  $('loginBtn').addEventListener('click', async () => {
+  const loginBtn = $('loginBtn');
+  if (!loginBtn) return;
+
+  loginBtn.onclick = async () => {
     const user = $('adminUser').value.trim();
     const pass = $('adminPass').value;
     const token = $('ghToken').value.trim();
@@ -32,22 +49,19 @@ function initLogin() {
 
     localStorage.setItem('cf_gh_token', token);
     $('loginError').classList.add('hidden');
-    $('loginBox').classList.add('hidden');
-    $('adminPanel').classList.remove('hidden');
-    $('logoutBtn')?.classList.remove('hidden');
-
+    forceShowPanel();
     await loadAllData();
-  });
+  };
 
-  $('logoutBtn')?.addEventListener('click', () => {
-    localStorage.removeItem('cf_gh_token');
-    location.reload();
-  });
+  const logoutBtn = $('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.onclick = () => {
+      localStorage.removeItem('cf_gh_token');
+      location.reload();
+    };
+  }
 }
 
-// ============================================
-// 2) تحميل البيانات من GitHub
-// ============================================
 async function loadAllData() {
   try {
     const s = await fetch('settings.json?t=' + Date.now());
@@ -65,9 +79,6 @@ async function loadAllData() {
   }
 }
 
-// ============================================
-// 3) تعبئة نموذج الإعدادات
-// ============================================
 function fillSettingsForm(s) {
   if ($('settingStoreName')) $('settingStoreName').value = s.storeName || '';
   if ($('settingWhatsapp')) $('settingWhatsapp').value = s.whatsapp || '';
@@ -77,9 +88,6 @@ function fillSettingsForm(s) {
   if ($('settingAnnouncement')) $('settingAnnouncement').value = s.announcement || '';
 }
 
-// ============================================
-// 4) حفظ الإعدادات
-// ============================================
 async function saveSettings() {
   const btn = $('saveSettingsBtn');
   const status = $('statusMessage');
@@ -113,9 +121,6 @@ async function saveSettings() {
   }
 }
 
-// ============================================
-// 5) النشر إلى GitHub
-// ============================================
 async function publishFileToGithub(path, content, message) {
   const token = localStorage.getItem('cf_gh_token');
   if (!token) throw new Error('التوكن مفقود');
@@ -161,9 +166,6 @@ async function publishFileToGithub(path, content, message) {
   return putRes.json();
 }
 
-// ============================================
-// 6) عرض المنتجات
-// ============================================
 function renderProducts() {
   const list = $('productsList');
   const count = $('productsCount');
@@ -188,9 +190,6 @@ function renderProducts() {
   `).join('');
 }
 
-// ============================================
-// 7) المودال
-// ============================================
 function openModal() {
   const m = $('productModal');
   m.classList.remove('hidden');
@@ -203,9 +202,6 @@ function closeModal() {
   m.style.display = 'none';
 }
 
-// ============================================
-// 8) إضافة / تعديل / حذف منتج
-// ============================================
 function resetProductForm() {
   ['productId','productName','productPrice','productOldPrice','productDesc','productSizes','productColors'].forEach(id => {
     if ($(id)) $(id).value = '';
@@ -290,9 +286,6 @@ async function saveProduct() {
   }
 }
 
-// ============================================
-// 9) رفع الصورة
-// ============================================
 function handleImageUpload(file) {
   const reader = new FileReader();
   reader.onload = e => {
@@ -302,9 +295,6 @@ function handleImageUpload(file) {
   reader.readAsDataURL(file);
 }
 
-// ============================================
-// 10) Toast
-// ============================================
 function showToast(msg, type = '') {
   const toast = document.createElement('div');
   toast.className = 'toast ' + type;
@@ -317,14 +307,11 @@ function showToast(msg, type = '') {
   }, 3000);
 }
 
-// ============================================
-// 11) التهيئة
-// ============================================
 function initAll() {
   initLogin();
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.onclick = () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const tab = btn.dataset.tab;
@@ -332,16 +319,16 @@ function initAll() {
         const el = $('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
-    });
+    };
   });
 
-  $('saveSettingsBtn')?.addEventListener('click', saveSettings);
-  $('addProductBtn')?.addEventListener('click', () => { resetProductForm(); openModal(); });
-  $('saveProductBtn')?.addEventListener('click', saveProduct);
-  $('cancelProductBtn')?.addEventListener('click', closeModal);
-  $('productImage')?.addEventListener('change', e => {
+  if ($('saveSettingsBtn')) $('saveSettingsBtn').onclick = saveSettings;
+  if ($('addProductBtn')) $('addProductBtn').onclick = () => { resetProductForm(); openModal(); };
+  if ($('saveProductBtn')) $('saveProductBtn').onclick = saveProduct;
+  if ($('cancelProductBtn')) $('cancelProductBtn').onclick = closeModal;
+  if ($('productImage')) $('productImage').onchange = e => {
     if (e.target.files[0]) handleImageUpload(e.target.files[0]);
-  });
+  };
 
   const catSel = $('productCategory');
   if (catSel && catSel.options.length === 0) {
@@ -351,10 +338,20 @@ function initAll() {
       catSel.appendChild(o);
     });
   }
+
+  // إذا كان التوكن محفوظاً، دخول مباشر
+  if (localStorage.getItem('cf_gh_token')) {
+    forceShowPanel();
+    loadAllData();
+  } else {
+    forceShowLogin();
+  }
 }
 
+// ✅ استدعاء مضمون في كل الحالات
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initAll);
 } else {
   initAll();
 }
+window.addEventListener('load', () => setTimeout(initAll, 500));
