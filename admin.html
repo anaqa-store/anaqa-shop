@@ -28,8 +28,7 @@
 
     .login-box {
       max-width: 420px; margin: 80px auto; background: var(--card);
-      padding: 32px; border-radius: var(--radius); box-shadow: var(--shadow);
-      text-align: center;
+      padding: 32px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center;
     }
     .login-box h2 { color: var(--orange); margin-bottom: 16px; }
     .login-box input {
@@ -100,6 +99,13 @@
     .status-msg.error { background: #f8d7da; color: #721c24; }
     .status-msg.loading { background: #fff3cd; color: #856404; }
 
+    .settings-panel {
+      display: none; background: var(--card); padding: 24px;
+      border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .settings-panel.show { display: block; }
+    .settings-panel h2 { font-size: 18px; margin-bottom: 16px; color: var(--orange); }
+
     @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
       .products-table th:nth-child(3), .products-table td:nth-child(3),
@@ -114,10 +120,9 @@
     <h2>🔐 لوحة التحكم — أناقة</h2>
     <input type="text" id="adminUser" placeholder="اسم المستخدم" autocomplete="username">
     <input type="password" id="adminPass" placeholder="كلمة السر" autocomplete="current-password">
-    <input type="password" id="githubToken" placeholder="GitHub Token (للنشر العام)">
     <button class="admin-btn btn-primary" id="loginBtn">دخول</button>
     <p class="login-error" id="loginError" style="display:none;">البيانات غير صحيحة</p>
-    <p class="login-hint">اسم المستخدم: admin — كلمة السر: 1234<br>التوكن: مرة واحدة فقط (يُحفظ في جهازك)</p>
+    <p class="login-hint">أدخل بيانات الدخول الخاصة بك</p>
   </div>
 
   <div class="admin-wrap admin-panel" id="adminPanel">
@@ -125,12 +130,39 @@
       <h1>📦 إدارة المنتجات — أناقة</h1>
       <div class="actions">
         <a href="index.html" class="admin-btn btn-outline" target="_blank">👁️ عرض المتجر</a>
+        <button class="admin-btn btn-outline" id="settingsBtn">⚙️ الإعدادات</button>
         <button class="admin-btn btn-primary" id="addNewBtn">➕ منتج جديد</button>
         <button class="admin-btn btn-outline" id="logoutBtn">🚪 خروج</button>
       </div>
     </div>
 
     <div class="status-msg" id="statusMsg"></div>
+
+    <div class="settings-panel" id="settingsPanel">
+      <h2>⚙️ إعدادات المتجر</h2>
+      <div class="form-grid">
+        <div class="full">
+          <label>رقم الواتساب (بصيغة دولية: +963... أو +90...)</label>
+          <input type="text" id="sWhatsapp" placeholder="+905343283015">
+        </div>
+        <div>
+          <label>حد الشحن المجاني (ل.س)</label>
+          <input type="number" id="sFreeShip" min="0">
+        </div>
+        <div>
+          <label>رسوم التوصيل (ل.س)</label>
+          <input type="number" id="sShipCost" min="0">
+        </div>
+        <div class="full">
+          <label>نص شريط الإعلان</label>
+          <input type="text" id="sAnnouncement">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="admin-btn btn-outline" id="closeSettingsBtn">إلغاء</button>
+        <button class="admin-btn btn-primary" id="saveSettingsBtn">💾 حفظ ونشر الإعدادات</button>
+      </div>
+    </div>
 
     <div class="form-panel" id="formPanel">
       <h2 id="formTitle">إضافة منتج جديد</h2>

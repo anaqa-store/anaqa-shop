@@ -1,12 +1,12 @@
 // ═══ الحالة ═══
 let products = [];
+let settings = {};
 let editingId = null;
 let currentImage = "";
 let isLoading = false;
 
 const $ = id => document.getElementById(id);
 
-// ═══ عرض رسالة الحالة ═══
 function showStatus(msg, type = "success") {
   const el = $("statusMsg");
   el.textContent = msg;
@@ -14,57 +14,70 @@ function showStatus(msg, type = "success") {
   setTimeout(() => { el.classList.remove("show"); }, 4000);
 }
 
-// ═══ جلب المنتجات من GitHub ═══
-async function fetchProductsFromGitHub() {
+async function fetchFromGitHub() {
   const { owner, repo, branch, productsPath } = GITHUB_CONFIG;
-  const url = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${productsPath}?t=${Date.now()}`;
+  const base = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/`;
+
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("لم يتم العثور على products.json");
-    const data = await res.json();
-    if (Array.isArray(data)) {
-      products = data;
-      renderTable();
-      showStatus(`✅ تم تحميل ${products.length} منتج من GitHub`, "success");
+    const [prodRes, setRes] = await Promise.all([
+      fetch(base + productsPath + "?t=" + Date.now()),
+      fetch(base + "settings.json?t=" + Date.now())
+    ]);
+
+    if (prodRes.ok) {
+      const data = await prodRes.json();
+      if (Array.isArray(data)) products = data;
     }
+
+    if (setRes.ok) {
+      settings = await setRes.json();
+    } else {
+      settings = {
+        whatsapp: STORE_CONFIG.whatsapp,
+        freeShippingThreshold: STORE_CONFIG.freeShippingThreshold,
+        shippingCost: STORE_CONFIG.shippingCost,
+        announcement: STORE_CONFIG.announcement
+      };
+    }
+
+    renderTable();
+    showStatus(`✅ تم تحميل ${products.length} منتج من GitHub`, "success");
   } catch (err) {
-    console.warn("فشل التحميل من GitHub:", err);
+    console.warn("فشل التحميل:", err);
     products = JSON.parse(localStorage.getItem("cf_products")) || [...DEFAULT_PRODUCTS];
+    settings = JSON.parse(localStorage.getItem("cf_settings")) || {
+      whatsapp: STORE_CONFIG.whatsapp,
+      freeShippingThreshold: STORE_CONFIG.freeShippingThreshold,
+      shippingCost: STORE_CONFIG.shippingCost,
+      announcement: STORE_CONFIG.announcement
+    };
     renderTable();
   }
 }
 
-// ═══ تسجيل الدخول ═══
 $("loginBtn").addEventListener("click", async () => {
   const user = $("adminUser").value.trim();
   const pass = $("adminPass").value;
-  const token = $("githubToken").value.trim();
 
-  if (user !== "admin" || pass !== STORE_CONFIG.adminPassword) {
+  if (user !== STORE_CONFIG.adminUser || pass !== STORE_CONFIG.adminPassword) {
     $("loginError").style.display = "block";
     return;
-  }
-
-  if (token) {
-    localStorage.setItem("cf_gh_token", token);
   }
 
   $("loginError").style.display = "none";
   $("loginBox").style.display = "none";
   $("adminPanel").classList.add("show");
-  await fetchProductsFromGitHub();
+  await fetchFromGitHub();
 });
 
 $("adminPass").addEventListener("keypress", e => {
   if (e.key === "Enter") $("loginBtn").click();
 });
 
-// ═══ خروج ═══
 $("logoutBtn").addEventListener("click", () => {
-  if (confirm("هل تريد تسجيل الخروج؟ (التوكن يبقى محفوظ)")) location.reload();
+  if (confirm("هل تريد تسجيل الخروج؟")) location.reload();
 });
 
-// ═══ قائمة التصنيفات ═══
 CATEGORIES.forEach(c => {
   const opt = document.createElement("option");
   opt.value = c.id;
@@ -72,7 +85,6 @@ CATEGORIES.forEach(c => {
   $("pCategory").appendChild(opt);
 });
 
-// ═══ عرض الجدول ═══
 function renderTable() {
   if (products.length === 0) {
     $("productsBody").innerHTML = "";
@@ -100,7 +112,44 @@ function renderTable() {
   }).join("");
 }
 
-// ═══ منتج جديد ═══
+$("settingsBtn").addEventListener("click", () => {
+  $("sWhatsapp").value = settings.whatsapp || STORE_CONFIG.whatsapp;
+  $("sFreeShip").value = settings.freeShippingThreshold || STORE_CONFIG.freeShippingThreshold;
+  $("sShipCost").value = settings.shippingCost || STORE_CONFIG.shippingCost;
+  $("sAnnouncement").value = settings.announcement || STORE_CONFIG.announcement;
+  $("settingsPanel").classList.add("show");
+  $("formPanel").classList.remove("show");
+});
+
+$("closeSettingsBtn").addEventListener("click", () => {
+  $("settingsPanel").classList.remove("show");
+});
+
+$("saveSettingsBtn").addEventListener("click", async () => {
+  const token = GITHUB_CONFIG.token;
+  if (!token) { showStatus("❌ التوكن غير موجود", "error"); return; }
+
+  settings = {
+    whatsapp: $("sWhatsapp").value.trim(),
+    freeShippingThreshold: Number($("sFreeShip").value) || 0,
+    shippingCost: Number($("sShipCost").value) || 0,
+    announcement: $("sAnnouncement").value.trim()
+  };
+
+  if (!settings.whatsapp) { alert("الرجاء إدخال رقم الواتساب"); return; }
+
+  showStatus("⏳ جاري حفظ الإعدادات...", "loading");
+
+  try {
+    await publishFileToGitHub("settings.json", JSON.stringify(settings, null, 2), "تحديث الإعدادات");
+    localStorage.setItem("cf_settings", JSON.stringify(settings));
+    showStatus("✅ تم حفظ الإعدادات ونشرها على الموقع!", "success");
+    $("settingsPanel").classList.remove("show");
+  } catch (err) {
+    showStatus(`❌ ${err.message}`, "error");
+  }
+});
+
 $("addNewBtn").addEventListener("click", () => {
   editingId = null;
   currentImage = "";
@@ -115,10 +164,10 @@ $("addNewBtn").addEventListener("click", () => {
   $("pColors").value = "";
   $("imagePreview").classList.remove("show");
   $("formPanel").classList.add("show");
+  $("settingsPanel").classList.remove("show");
   $("pName").focus();
 });
 
-// ═══ تعديل منتج ═══
 window.editProduct = function(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
@@ -138,10 +187,10 @@ window.editProduct = function(id) {
     $("imagePreview").classList.add("show");
   }
   $("formPanel").classList.add("show");
+  $("settingsPanel").classList.remove("show");
   $("formPanel").scrollIntoView({ behavior: "smooth" });
 };
 
-// ═══ حذف منتج ═══
 window.deleteProduct = async function(id) {
   if (!confirm("هل تريد حذف هذا المنتج؟")) return;
   products = products.filter(p => p.id !== id);
@@ -150,7 +199,6 @@ window.deleteProduct = async function(id) {
   await publishAllToGitHub("حذف منتج");
 };
 
-// ═══ رفع صورة ═══
 $("uploadBox").addEventListener("click", () => $("pImageFile").click());
 $("pImageFile").addEventListener("change", e => {
   const file = e.target.files[0];
@@ -174,10 +222,44 @@ $("pImageFile").addEventListener("change", e => {
   reader.readAsDataURL(file);
 });
 
-// ═══ النشر إلى GitHub ═══
+async function publishFileToGitHub(path, content, message) {
+  const token = GITHUB_CONFIG.token;
+  if (!token) throw new Error("التوكن غير موجود");
+
+  const { owner, repo, branch } = GITHUB_CONFIG;
+  const api = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+
+  let sha = null;
+  const getRes = await fetch(`${api}?ref=${branch}`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  if (getRes.ok) {
+    const getData = await getRes.json();
+    sha = getData.sha;
+  }
+
+  const encoded = btoa(unescape(encodeURIComponent(content)));
+  const body = { message, content: encoded, branch };
+  if (sha) body.sha = sha;
+
+  const res = await fetch(api, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || "فشل الرفع");
+  }
+}
+
 async function publishImageToGitHub(base64Data) {
-  const token = localStorage.getItem("cf_gh_token");
-  if (!token) throw new Error("التوكن غير موجود — أدخله أولاً");
+  const token = GITHUB_CONFIG.token;
+  if (!token) throw new Error("التوكن غير موجود");
 
   const { owner, repo, branch, imagesPath } = GITHUB_CONFIG;
   const api = `https://api.github.com/repos/${owner}/${repo}/contents/${imagesPath}`;
@@ -206,43 +288,11 @@ async function publishImageToGitHub(base64Data) {
 }
 
 async function publishProductsToGitHub() {
-  const token = localStorage.getItem("cf_gh_token");
-  if (!token) throw new Error("التوكن غير موجود — أدخله أولاً");
-
-  const { owner, repo, branch, productsPath } = GITHUB_CONFIG;
-  const api = `https://api.github.com/repos/${owner}/${repo}/contents/${productsPath}`;
-
-  let sha = null;
-  const getRes = await fetch(`${api}?ref=${branch}`, {
-    headers: { "Authorization": `Bearer ${token}` }
-  });
-  if (getRes.ok) {
-    const getData = await getRes.json();
-    sha = getData.sha;
-  }
-
-  const content = btoa(unescape(encodeURIComponent(JSON.stringify(products, null, 2))));
-
-  const body = {
-    message: `نشر ${products.length} منتج`,
-    content,
-    branch
-  };
-  if (sha) body.sha = sha;
-
-  const res = await fetch(api, {
-    method: "PUT",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(body)
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || "فشل نشر المنتجات");
-  }
+  await publishFileToGitHub(
+    GITHUB_CONFIG.productsPath,
+    JSON.stringify(products, null, 2),
+    `نشر ${products.length} منتج`
+  );
 }
 
 async function publishAllToGitHub(reason = "نشر") {
@@ -258,14 +308,10 @@ async function publishAllToGitHub(reason = "نشر") {
   }
 }
 
-// ═══ حفظ المنتج + نشر ═══
 $("saveBtn").addEventListener("click", async () => {
   const name = $("pName").value.trim();
   const price = Number($("pPrice").value);
-  if (!name || !price) {
-    alert("الرجاء إدخال اسم المنتج والسعر");
-    return;
-  }
+  if (!name || !price) { alert("الرجاء إدخال اسم المنتج والسعر"); return; }
 
   showStatus("⏳ جاري الرفع إلى GitHub...", "loading");
 
@@ -307,7 +353,6 @@ $("saveBtn").addEventListener("click", async () => {
   }
 });
 
-// ═══ إلغاء ═══
 $("cancelBtn").addEventListener("click", closeForm);
 function closeForm() {
   $("formPanel").classList.remove("show");
@@ -315,10 +360,8 @@ function closeForm() {
   currentImage = "";
 }
 
-// ═══ تحديث من GitHub ═══
-$("refreshBtn").addEventListener("click", () => fetchProductsFromGitHub());
+$("refreshBtn").addEventListener("click", () => fetchFromGitHub());
 
-// ═══ إعادة تعيين محلي ═══
 $("resetBtn").addEventListener("click", () => {
   if (!confirm("سيتم حذف المنتجات المحلية فقط (GitHub لا يتأثر)")) return;
   localStorage.removeItem("cf_products");

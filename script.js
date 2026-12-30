@@ -23,11 +23,26 @@ const sectionTitle = $("sectionTitle");
 const emptyMsg = $("emptyMsg");
 
 // ═══ تهيئة ═══
-function init() {
+async function init() {
   $("announcement").textContent = STORE_CONFIG.announcement;
   $("logo").textContent = STORE_CONFIG.storeName;
-  $("whatsappFloat").href = `https://wa.me/${STORE_CONFIG.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent("مرحباً، عندي استفسار عن منتجاتكم")}`;
   cartCurrencyEl.textContent = STORE_CONFIG.currency;
+
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/settings.json?t=${Date.now()}`);
+    if (res.ok) {
+      const s = await res.json();
+      if (s.whatsapp) STORE_CONFIG.whatsapp = s.whatsapp;
+      if (s.freeShippingThreshold !== undefined) STORE_CONFIG.freeShippingThreshold = s.freeShippingThreshold;
+      if (s.shippingCost !== undefined) STORE_CONFIG.shippingCost = s.shippingCost;
+      if (s.announcement) {
+        STORE_CONFIG.announcement = s.announcement;
+        $("announcement").textContent = s.announcement;
+      }
+    }
+  } catch (e) { console.log("استخدام الإعدادات الافتراضية"); }
+
+  $("whatsappFloat").href = `https://wa.me/${STORE_CONFIG.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent("مرحباً، عندي استفسار عن منتجاتكم")}`;
   renderCategories();
   renderProducts();
   updateCartUI();
