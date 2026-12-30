@@ -1,3 +1,4 @@
+/* ═══ المتغيرات ═══ */
 :root {
   --orange: #f27a1a;
   --orange-dark: #d96500;
@@ -19,6 +20,7 @@ body {
   line-height: 1.6;
 }
 
+/* ═══ شريط الإعلان ═══ */
 .announcement {
   background: var(--orange);
   color: #fff;
@@ -28,6 +30,7 @@ body {
   font-weight: 600;
 }
 
+/* ═══ الهيدر ═══ */
 .header {
   background: var(--card);
   box-shadow: var(--shadow);
@@ -102,6 +105,7 @@ body {
   border: 2px solid var(--orange);
 }
 
+/* ═══ التصنيفات ═══ */
 .categories {
   max-width: 1200px;
   margin: 16px auto 0;
@@ -130,6 +134,7 @@ body {
   border-color: var(--orange);
 }
 
+/* ═══ المحتوى ═══ */
 .main {
   max-width: 1200px;
   margin: 24px auto;
@@ -224,6 +229,7 @@ body {
   font-size: 16px;
 }
 
+/* ═══ السلة ═══ */
 .cart-overlay, .modal-overlay {
   position: fixed;
   inset: 0;
@@ -336,6 +342,7 @@ body {
 }
 .checkout-btn:hover { background: var(--orange-dark); }
 
+/* ═══ نافذة إتمام الطلب ═══ */
 .modal {
   position: fixed;
   top: 50%;
@@ -430,6 +437,7 @@ body {
 }
 .submit-btn:hover { background: #1da851; }
 
+/* ═══ زر واتساب عائم ═══ */
 .whatsapp-float {
   position: fixed;
   bottom: 24px;
@@ -480,6 +488,218 @@ body {
   font-weight: 600;
 }
 
+/* ═══ تنسيقات لوحة الأدمن ═══ */
+.admin-wrap {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card);
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-header h1 {
+  font-size: 20px;
+  color: var(--orange);
+}
+.admin-header .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-primary { background: var(--orange); color: #fff; }
+.btn-primary:hover { background: var(--orange-dark); }
+.btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+.btn-danger { background: #e74c3c; color: #fff; }
+.btn-danger:hover { background: #c0392b; }
+
+.login-box {
+  max-width: 420px;
+  margin: 80px auto;
+  background: var(--card);
+  padding: 32px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.login-box h2 {
+  color: var(--orange);
+  margin-bottom: 16px;
+}
+.login-box input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  margin-bottom: 12px;
+  font-family: inherit;
+}
+.login-box input:focus {
+  border-color: var(--orange);
+  outline: none;
+}
+.login-box button { width: 100%; }
+.login-error {
+  color: #e74c3c;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.login-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.admin-panel { display: none; }
+.admin-panel.show { display: block; }
+
+.products-table {
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border-collapse: collapse;
+}
+.products-table th, .products-table td {
+  padding: 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.products-table th { background: var(--bg); font-weight: 700; }
+.products-table img {
+  width: 50px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.table-actions { display: flex; gap: 6px; }
+.table-actions button { padding: 6px 10px; font-size: 12px; }
+
+.form-panel, .settings-panel {
+  display: none;
+  background: var(--card);
+  padding: 24px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.form-panel.show, .settings-panel.show { display: block; }
+.form-panel h2, .settings-panel h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+  color: var(--orange);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-grid .full { grid-column: 1 / -1; }
+.form-panel label, .settings-panel label {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
+}
+.form-panel input, .form-panel select, .form-panel textarea,
+.settings-panel input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.form-panel input:focus, .form-panel select:focus,
+.form-panel textarea:focus, .settings-panel input:focus {
+  border-color: var(--orange);
+}
+.form-panel textarea { resize: vertical; }
+.image-preview {
+  width: 100px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin-top: 8px;
+  display: none;
+}
+.image-preview.show { display: block; }
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.upload-box {
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+}
+.upload-box:hover {
+  border-color: var(--orange);
+  background: #fff9f2;
+}
+.upload-box input[type="file"] { display: none; }
+.upload-box p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.upload-icon { font-size: 28px; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+}
+.admin-footer {
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.status-msg {
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  display: none;
+}
+.status-msg.show { display: block; }
+.status-msg.success { background: #d4edda; color: #155724; }
+.status-msg.error { background: #f8d7da; color: #721c24; }
+.status-msg.loading { background: #fff3cd; color: #856404; }
+
+/* ═══ استجابة الجوال ═══ */
 @media (max-width: 600px) {
   .header-inner { flex-wrap: wrap; }
   .logo { font-size: 20px; }
@@ -489,4 +709,8 @@ body {
   .product-price { font-size: 16px; }
   .cart-drawer { width: 100%; left: -100%; }
   .whatsapp-float { bottom: 16px; left: 16px; width: 48px; height: 48px; font-size: 24px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .products-table th:nth-child(3), .products-table td:nth-child(3),
+  .products-table th:nth-child(5), .products-table td:nth-child(5) { display: none; }
+  .admin-header { flex-direction: column; gap: 12px; }
 }
