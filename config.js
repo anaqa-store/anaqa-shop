@@ -19,7 +19,7 @@ const GITHUB_CONFIG = {
   branch: "main",
   productsPath: "products.json",
   imagesPath: "products/",
-  token: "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"     // ← التوكن الحقيقي
+  token: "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"     // ← التوكن الحقيقي
 };
 
 const CATEGORIES = [
