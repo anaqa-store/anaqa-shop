@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": 1798669682948,
+    "name": "gui",
+    "price": 200,
+    "oldPrice": 0,
+    "category": "clothes",
+    "image": "https://raw.githubusercontent.com/anaqa-store/anaqa-shop/main/products/product-1798669680954.png",
+    "desc": "jhol;",
+    "rating": 4.5,
+    "reviews": 0,
+    "sizes": [
+      "jol;juol"
+    ],
+    "colors": [
+      "jol;jol"
+    ]
+  }
+]
