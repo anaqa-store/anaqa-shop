@@ -64,7 +64,7 @@ textarea { min-height: 80px; resize: vertical; }
   gap: 10px;
 }
 .admin-header h1 { color: #f27a1a; font-size: 20px; }
-.admin-header .nav-links { display: flex; gap: 8px; }
+.admin-header .nav-links { display: flex; gap: 8px; align-items: center; }
 .admin-header a {
   color: #f27a1a;
   text-decoration: none;
@@ -147,7 +147,7 @@ textarea { min-height: 80px; resize: vertical; }
   .form-grid { grid-template-columns: 1fr; }
 }
 
-/* ===== زر الحفظ ===== */
+/* ===== أزرار ===== */
 .btn-save {
   background: #f27a1a;
   color: #fff;
@@ -187,7 +187,7 @@ textarea { min-height: 80px; resize: vertical; }
 .product-row .actions { display: flex; gap: 6px; }
 
 /* ===== المودال ===== */
-.modal-overlay {
+#productModal {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.5);
@@ -197,6 +197,7 @@ textarea { min-height: 80px; resize: vertical; }
   z-index: 1000;
   padding: 16px;
 }
+#productModal.hidden { display: none !important; }
 .modal-box {
   background: #fff;
   border-radius: 12px;
@@ -224,15 +225,21 @@ textarea { min-height: 80px; resize: vertical; }
   font-size: 14px;
   display: none;
 }
-#statusMessage.success {
+#statusMessage.success, #statusMessageModal.success {
   display: block;
   background: #d4edda;
   color: #155724;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 10px;
 }
-#statusMessage.error {
+#statusMessage.error, #statusMessageModal.error {
   display: block;
   background: #f8d7da;
   color: #721c24;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 10px;
 }
 
 /* ===== Toast ===== */
@@ -334,7 +341,7 @@ textarea { min-height: 80px; resize: vertical; }
     <div id="tab-addProduct" class="card hidden">
       <h2>➕ إضافة منتج جديد</h2>
       <p style="color:#666;font-size:13px;margin-bottom:12px">
-        لإضافة منتج جديد، اضغط الزر أدناه وسيفتح نموذج الإضافة.
+        اضغط الزر أدناه لفتح نموذج إضافة المنتج.
       </p>
       <button id="addProductBtn" class="btn-save">➕ فتح نموذج المنتج</button>
     </div>
@@ -343,7 +350,7 @@ textarea { min-height: 80px; resize: vertical; }
 </div>
 
 <!-- ===== مودال المنتج ===== -->
-<div id="productModal" class="modal-overlay hidden">
+<div id="productModal" class="hidden">
   <div class="modal-box">
     <h3 id="modalTitle">إضافة منتج جديد</h3>
     <input type="hidden" id="productId">
@@ -382,11 +389,71 @@ textarea { min-height: 80px; resize: vertical; }
       <button id="saveProductBtn" class="btn-save">🚀 نشر المنتج</button>
       <button id="cancelProductBtn" class="btn-secondary">إلغاء</button>
     </div>
-    <div id="statusMessageModal" style="margin-top:10px;text-align:center"></div>
+    <div id="statusMessageModal"></div>
   </div>
 </div>
 
 <script src="config.js"></script>
 <script src="admin.js"></script>
+
+<!-- ===== جسر التوافق مع admin.js ===== -->
+<script>
+(function() {
+  const modal = document.getElementById('productModal');
+
+  // دالة موحدة لفتح المودال
+  window.openProductModal = function() {
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  };
+
+  // دالة موحدة لإغلاق المودال
+  window.closeProductModal = function() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+  };
+
+  // مراقبة تغييرات admin.js على المودال (style.display)
+  if (modal) {
+    const observer = new MutationObserver(() => {
+      if (modal.style.display === 'block' || modal.style.display === 'flex') {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      } else if (modal.style.display === 'none') {
+        modal.classList.add('hidden');
+      }
+    });
+    observer.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+
+  // زر "منتج جديد" الرئيسي
+  document.getElementById('addProductBtn')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    window.openProductModal();
+  });
+
+  // زر الإلغاء
+  document.getElementById('cancelProductBtn')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    window.closeProductModal();
+  });
+
+  // التبويبات
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      ['settings', 'products', 'addProduct'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
