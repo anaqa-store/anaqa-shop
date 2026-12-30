@@ -6,7 +6,6 @@
 <title>لوحة التحكم — أناقة</title>
 <link rel="icon" href="data:,">
 <style>
-/* ===== أساسيات ===== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   font-family: 'Segoe UI', Tahoma, sans-serif;
@@ -16,267 +15,86 @@ body {
   line-height: 1.6;
   padding-bottom: 40px;
 }
-.hidden { display: none !important; }
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 600;
-  transition: 0.2s;
-}
+button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; transition: 0.2s; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
-input, select, textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 14px;
-  background: #fafafa;
-}
-input:focus, select:focus, textarea:focus {
-  outline: none;
-  border-color: #f27a1a;
-  background: #fff;
-}
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #555;
-  margin-bottom: 6px;
-  margin-top: 12px;
-}
+input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 14px; background: #fafafa; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #f27a1a; background: #fff; }
+label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; margin-top: 12px; }
 textarea { min-height: 80px; resize: vertical; }
 
-/* ===== الهيدر ===== */
 .admin-header {
-  background: #fff;
-  padding: 14px 20px;
-  border-bottom: 2px solid #f27a1a;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  background: #fff; padding: 14px 20px; border-bottom: 2px solid #f27a1a;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
 }
 .admin-header h1 { color: #f27a1a; font-size: 20px; }
 .admin-header .nav-links { display: flex; gap: 8px; align-items: center; }
-.admin-header a {
-  color: #f27a1a;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid #f27a1a;
-}
+.admin-header a { color: #f27a1a; text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid #f27a1a; }
 .admin-header a:hover { background: #f27a1a; color: #fff; }
-#logoutBtn {
-  background: #e74c3c;
-  color: #fff;
-  padding: 6px 14px;
-  font-size: 13px;
-}
-#logoutBtn:hover { background: #c0392b; }
+#logoutBtn { background: #e74c3c; color: #fff; padding: 6px 14px; font-size: 13px; }
 
-/* ===== الحاوية ===== */
-.container {
-  max-width: 1000px;
-  margin: 20px auto;
-  padding: 0 16px;
-}
-.card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-  margin-bottom: 16px;
-}
-.card h2 {
-  font-size: 18px;
-  margin-bottom: 16px;
-  color: #333;
-  border-right: 4px solid #f27a1a;
-  padding-right: 10px;
-}
+.container { max-width: 1000px; margin: 20px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 16px; }
+.card h2 { font-size: 18px; margin-bottom: 16px; color: #333; border-right: 4px solid #f27a1a; padding-right: 10px; }
 
-/* ===== تسجيل الدخول ===== */
 #loginBox { max-width: 420px; margin: 60px auto; }
 #loginBox button { width: 100%; background: #f27a1a; color: #fff; margin-top: 16px; }
 #loginBox button:hover { background: #d96500; }
-#loginError {
-  color: #e74c3c;
-  font-size: 13px;
-  text-align: center;
-  margin-top: 10px;
-  padding: 8px;
-  background: #fdecea;
-  border-radius: 6px;
-}
+#loginError { color: #e74c3c; font-size: 13px; text-align: center; margin-top: 10px; padding: 8px; background: #fdecea; border-radius: 6px; display: none; }
 
-/* ===== التبويبات ===== */
-.admin-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-  background: #fff;
-  padding: 10px;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-}
-.tab-btn {
-  background: #f5f5f5;
-  color: #333;
-  padding: 10px 18px;
-}
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; background: #fff; padding: 10px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.tab-btn { background: #f5f5f5; color: #333; padding: 10px 18px; }
 .tab-btn:hover { background: #f27a1a; color: #fff; }
 .tab-btn.active { background: #f27a1a; color: #fff; }
 
-/* ===== شبكة الحقول ===== */
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-@media (max-width: 640px) {
-  .form-grid { grid-template-columns: 1fr; }
-}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
 
-/* ===== أزرار ===== */
-.btn-save {
-  background: #f27a1a;
-  color: #fff;
-  width: 100%;
-  padding: 12px;
-  margin-top: 16px;
-  font-size: 15px;
-}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+.btn-save { background: #f27a1a; color: #fff; width: 100%; padding: 12px; margin-top: 16px; font-size: 15px; }
 .btn-save:hover { background: #d96500; }
+.admin-btn { padding: 8px 14px; font-size: 13px; }
 .btn-secondary { background: #666; color: #fff; }
-.btn-secondary:hover { background: #444; }
 .btn-danger { background: #e74c3c; color: #fff; }
-.btn-danger:hover { background: #c0392b; }
 
-/* ===== المنتجات ===== */
-#productsList { margin-top: 12px; }
-.product-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 12px;
-  border: 1px solid #eee;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  background: #fafafa;
-}
-.product-row img {
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 6px;
-  background: #eee;
-}
-.product-row .info { flex: 1; }
-.product-row .info h3 { font-size: 15px; margin-bottom: 4px; }
-.product-row .info p { font-size: 13px; color: #666; }
-.product-row .actions { display: flex; gap: 6px; }
+.product-card { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 10px; background: #fafafa; }
+.product-card img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; background: #eee; }
+.product-info { flex: 1; }
+.product-info h3 { font-size: 15px; margin-bottom: 4px; }
+.product-info p { font-size: 13px; color: #666; }
+.product-actions { display: flex; gap: 6px; }
 
-/* ===== المودال ===== */
 #productModal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 16px;
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px;
 }
-#productModal.hidden { display: none !important; }
-.modal-box {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  max-width: 600px;
-  width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-}
+.modal-box { background: #fff; border-radius: 12px; padding: 20px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
 .modal-box h3 { color: #f27a1a; margin-bottom: 12px; }
 .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
 .modal-actions button { flex: 1; }
-#imagePreview img {
-  max-width: 120px;
-  border-radius: 8px;
-  margin-top: 8px;
-}
+#imagePreview img { max-width: 120px; border-radius: 8px; margin-top: 8px; }
 
-/* ===== رسائل الحالة ===== */
-#statusMessage {
-  margin-top: 12px;
-  padding: 10px;
-  border-radius: 8px;
-  text-align: center;
-  font-size: 14px;
-  display: none;
-}
-#statusMessage.success, #statusMessageModal.success {
-  display: block;
-  background: #d4edda;
-  color: #155724;
-  padding: 10px;
-  border-radius: 8px;
-  margin-top: 10px;
-}
-#statusMessage.error, #statusMessageModal.error {
-  display: block;
-  background: #f8d7da;
-  color: #721c24;
-  padding: 10px;
-  border-radius: 8px;
-  margin-top: 10px;
-}
-
-/* ===== Toast ===== */
-.toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #333;
-  color: #fff;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  z-index: 2000;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.toast.show { opacity: 1; }
-.toast.success { background: #27ae60; }
-.toast.error { background: #e74c3c; }
+.status-message { margin-top: 12px; padding: 10px; border-radius: 8px; text-align: center; font-size: 14px; }
+.status-message.success { background: #d4edda; color: #155724; }
+.status-message.error { background: #f8d7da; color: #721c24; }
+.status-message.info { background: #d1ecf1; color: #0c5460; }
 </style>
 </head>
 <body>
 
-<!-- ===== الهيدر ===== -->
 <header class="admin-header">
   <h1>لوحة التحكم — أناقة</h1>
   <div class="nav-links">
     <a href="index.html">👁️ عرض المتجر</a>
-    <button id="logoutBtn" class="hidden">🚪 خروج</button>
+    <button id="logoutBtn" style="display:none">🚪 خروج</button>
   </div>
 </header>
 
 <div class="container">
 
-  <!-- ===== تسجيل الدخول ===== -->
-  <div id="loginBox" class="card">
+  <div id="loginBox" class="card" style="display:block">
     <h2>🔐 تسجيل الدخول</h2>
     <label>اسم المستخدم</label>
     <input type="text" id="adminUser" placeholder="basel1992">
@@ -284,176 +102,76 @@ textarea { min-height: 80px; resize: vertical; }
     <input type="password" id="adminPass" placeholder="••••••••">
     <label>GitHub Token (يُحفظ في المتصفح فقط)</label>
     <input type="password" id="ghToken" placeholder="ghp_...">
-    <div id="loginError" class="hidden">بيانات غير صحيحة</div>
+    <div id="loginError">بيانات غير صحيحة</div>
     <button id="loginBtn">دخول</button>
   </div>
 
-  <!-- ===== لوحة الأدمن ===== -->
-  <div id="adminPanel" class="hidden">
+  <div id="adminPanel" style="display:none">
 
-    <!-- التبويبات -->
     <div class="admin-tabs">
       <button class="tab-btn active" data-tab="settings">⚙️ الإعدادات</button>
       <button class="tab-btn" data-tab="products">📦 المنتجات (<span id="productsCount">0</span>)</button>
       <button class="tab-btn" data-tab="addProduct">➕ منتج جديد</button>
     </div>
 
-    <!-- تبويب الإعدادات -->
-    <div id="tab-settings" class="card">
-      <h2>⚙️ إعدادات المتجر</h2>
-      <div class="form-grid">
-        <div>
-          <label>اسم المتجر</label>
-          <input type="text" id="settingStoreName">
+    <div id="tab-settings" class="tab-content active">
+      <div class="card">
+        <h2>⚙️ إعدادات المتجر</h2>
+        <div class="form-grid">
+          <div><label>اسم المتجر</label><input type="text" id="settingStoreName"></div>
+          <div><label>رقم واتساب</label><input type="text" id="settingWhatsapp" placeholder="905343283015"></div>
+          <div><label>العملة</label><input type="text" id="settingCurrency"></div>
+          <div><label>حد التوصيل المجاني</label><input type="number" id="settingFreeShipping"></div>
+          <div><label>تكلفة التوصيل</label><input type="number" id="settingShippingCost"></div>
         </div>
-        <div>
-          <label>رقم واتساب</label>
-          <input type="text" id="settingWhatsapp" placeholder="905343283015">
-        </div>
-        <div>
-          <label>العملة</label>
-          <input type="text" id="settingCurrency">
-        </div>
-        <div>
-          <label>حد التوصيل المجاني</label>
-          <input type="number" id="settingFreeShipping">
-        </div>
-        <div>
-          <label>تكلفة التوصيل</label>
-          <input type="number" id="settingShippingCost">
-        </div>
-      </div>
-      <label>الإعلان العلوي</label>
-      <textarea id="settingAnnouncement"></textarea>
-      <button id="saveSettingsBtn" class="btn-save">💾 حفظ ونشر الإعدادات</button>
-      <div id="statusMessage"></div>
-    </div>
-
-    <!-- تبويب المنتجات -->
-    <div id="tab-products" class="card hidden">
-      <h2>📦 قائمة المنتجات</h2>
-      <div id="productsList">
-        <p style="color:#666">لا توجد منتجات بعد</p>
+        <label>الإعلان العلوي</label>
+        <textarea id="settingAnnouncement"></textarea>
+        <button id="saveSettingsBtn" class="btn-save">💾 حفظ ونشر الإعدادات</button>
+        <div id="statusMessage"></div>
       </div>
     </div>
 
-    <!-- تبويب منتج جديد -->
-    <div id="tab-addProduct" class="card hidden">
-      <h2>➕ إضافة منتج جديد</h2>
-      <p style="color:#666;font-size:13px;margin-bottom:12px">
-        اضغط الزر أدناه لفتح نموذج إضافة المنتج.
-      </p>
-      <button id="addProductBtn" class="btn-save">➕ فتح نموذج المنتج</button>
+    <div id="tab-products" class="tab-content">
+      <div class="card">
+        <h2>📦 قائمة المنتجات</h2>
+        <div id="productsList"><p style="color:#666">لا توجد منتجات بعد</p></div>
+      </div>
+    </div>
+
+    <div id="tab-addProduct" class="tab-content">
+      <div class="card">
+        <h2>➕ إضافة منتج جديد</h2>
+        <p style="color:#666;font-size:13px;margin-bottom:12px">اضغط الزر أدناه لفتح نموذج إضافة المنتج.</p>
+        <button id="addProductBtn" class="btn-save">➕ فتح نموذج المنتج</button>
+      </div>
     </div>
 
   </div>
 </div>
 
-<!-- ===== مودال المنتج ===== -->
-<div id="productModal" class="hidden">
+<div id="productModal">
   <div class="modal-box">
     <h3 id="modalTitle">إضافة منتج جديد</h3>
     <input type="hidden" id="productId">
-
-    <label>اسم المنتج</label>
-    <input type="text" id="productName">
-
+    <label>اسم المنتج</label><input type="text" id="productName">
     <div class="form-grid">
-      <div>
-        <label>السعر</label>
-        <input type="number" id="productPrice">
-      </div>
-      <div>
-        <label>السعر القديم (اختياري)</label>
-        <input type="number" id="productOldPrice">
-      </div>
+      <div><label>السعر</label><input type="number" id="productPrice"></div>
+      <div><label>السعر القديم (اختياري)</label><input type="number" id="productOldPrice"></div>
     </div>
-
-    <label>التصنيف</label>
-    <select id="productCategory"></select>
-
-    <label>الوصف</label>
-    <textarea id="productDesc"></textarea>
-
-    <label>المقاسات (افصل بفاصلة)</label>
-    <input type="text" id="productSizes" placeholder="S, M, L, XL">
-
-    <label>الألوان (افصل بفاصلة)</label>
-    <input type="text" id="productColors" placeholder="أسود, أبيض, أحمر">
-
-    <label>صورة المنتج</label>
-    <input type="file" id="productImage" accept="image/*">
+    <label>التصنيف</label><select id="productCategory"></select>
+    <label>الوصف</label><textarea id="productDesc"></textarea>
+    <label>المقاسات (افصل بفاصلة)</label><input type="text" id="productSizes" placeholder="S, M, L, XL">
+    <label>الألوان (افصل بفاصلة)</label><input type="text" id="productColors" placeholder="أسود, أبيض, أحمر">
+    <label>صورة المنتج</label><input type="file" id="productImage" accept="image/*">
     <div id="imagePreview"></div>
-
     <div class="modal-actions">
       <button id="saveProductBtn" class="btn-save">🚀 نشر المنتج</button>
       <button id="cancelProductBtn" class="btn-secondary">إلغاء</button>
     </div>
-    <div id="statusMessageModal"></div>
   </div>
 </div>
 
 <script src="config.js"></script>
 <script src="admin.js"></script>
-
-<!-- ===== جسر التوافق مع admin.js ===== -->
-<script>
-(function() {
-  const modal = document.getElementById('productModal');
-
-  // دالة موحدة لفتح المودال
-  window.openProductModal = function() {
-    if (!modal) return;
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-  };
-
-  // دالة موحدة لإغلاق المودال
-  window.closeProductModal = function() {
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.style.display = 'none';
-  };
-
-  // مراقبة تغييرات admin.js على المودال (style.display)
-  if (modal) {
-    const observer = new MutationObserver(() => {
-      if (modal.style.display === 'block' || modal.style.display === 'flex') {
-        modal.classList.remove('hidden');
-        modal.style.display = 'flex';
-      } else if (modal.style.display === 'none') {
-        modal.classList.add('hidden');
-      }
-    });
-    observer.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
-  }
-
-  // زر "منتج جديد" الرئيسي
-  document.getElementById('addProductBtn')?.addEventListener('click', function(e) {
-    e.preventDefault();
-    window.openProductModal();
-  });
-
-  // زر الإلغاء
-  document.getElementById('cancelProductBtn')?.addEventListener('click', function(e) {
-    e.preventDefault();
-    window.closeProductModal();
-  });
-
-  // التبويبات
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const tab = btn.dataset.tab;
-      ['settings', 'products', 'addProduct'].forEach(t => {
-        const el = document.getElementById('tab-' + t);
-        if (el) el.classList.toggle('hidden', t !== tab);
-      });
-    });
-  });
-})();
-</script>
-
 </body>
 </html>
