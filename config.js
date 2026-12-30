@@ -18,7 +18,7 @@ const GITHUB_CONFIG = {
   repo: "anaqa-shop",
   branch: "main",
   productsPath: "products.json",
-  imagesPath: "products/",
+  imagesPath: "products",
   token: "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"     // ← التوكن الحقيقي
 };
 
