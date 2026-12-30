@@ -5,21 +5,20 @@ const STORE_CONFIG = {
   storeName: "أناقة",
   whatsapp: "+905343283015",
   currency: "ل.س",
-  adminUser: "basel1992",              // ← اسم المستخدم الجديد
-  adminPassword: "b0534328",      // ← كلمة السر الجديدة
+  adminUser: "basel1992",
+  adminPassword: "b0534328",
   freeShippingThreshold: 500000,
   shippingCost: 30000,
   announcement: "🚚 توصيل مجاني للطلبات فوق 500,000 ل.س — استبدال خلال 7 أيام"
 };
 
-// إعدادات GitHub
+// إعدادات GitHub — بدون توكن (يُدخل من الأدمن ويُحفظ في localStorage)
 const GITHUB_CONFIG = {
   owner: "anaqa-store",
   repo: "anaqa-shop",
   branch: "main",
   productsPath: "products.json",
-  imagesPath: "products",
-  token: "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"     // ← التوكن الحقيقي
+  imagesPath: "products"
 };
 
 const CATEGORIES = [

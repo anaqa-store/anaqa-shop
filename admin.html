@@ -6,233 +6,126 @@
   <title>لوحة التحكم — أناقة</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    body { background: #f0f2f5; }
-    .admin-wrap { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    .admin-header {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); padding: 16px 20px; border-radius: var(--radius);
-      box-shadow: var(--shadow); margin-bottom: 20px;
-    }
-    .admin-header h1 { font-size: 20px; color: var(--orange); }
-    .admin-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .admin-btn {
-      border: none; border-radius: 8px; padding: 10px 18px;
-      font-size: 14px; font-weight: 700; cursor: pointer; transition: all .2s;
-    }
-    .btn-primary { background: var(--orange); color: #fff; }
-    .btn-primary:hover { background: var(--orange-dark); }
-    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
-    .btn-danger { background: #e74c3c; color: #fff; }
-    .btn-danger:hover { background: #c0392b; }
-
     .login-box {
-      max-width: 420px; margin: 80px auto; background: var(--card);
-      padding: 32px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center;
+      max-width: 400px;
+      margin: 100px auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      text-align: center;
     }
-    .login-box h2 { color: var(--orange); margin-bottom: 16px; }
+    .login-box h2 { margin-bottom: 20px; color: #333; }
     .login-box input {
-      width: 100%; padding: 12px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 15px; margin-bottom: 12px; font-family: inherit;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
     }
-    .login-box input:focus { border-color: var(--orange); outline: none; }
-    .login-box button { width: 100%; }
-    .login-error { color: #e74c3c; font-size: 13px; margin-top: 8px; }
-    .login-hint { font-size: 12px; color: var(--muted); margin-top: 12px; }
-
-    .admin-panel { display: none; }
-    .admin-panel.show { display: block; }
-
-    .products-table {
-      width: 100%; background: var(--card); border-radius: var(--radius);
-      box-shadow: var(--shadow); overflow: hidden; border-collapse: collapse;
-    }
-    .products-table th, .products-table td {
-      padding: 12px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px;
-    }
-    .products-table th { background: var(--bg); font-weight: 700; }
-    .products-table img { width: 50px; height: 60px; object-fit: cover; border-radius: 6px; }
-    .table-actions { display: flex; gap: 6px; }
-    .table-actions button { padding: 6px 10px; font-size: 12px; }
-
-    .form-panel {
-      display: none; background: var(--card); padding: 24px;
-      border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px;
-    }
-    .form-panel.show { display: block; }
-    .form-panel h2 { font-size: 18px; margin-bottom: 16px; color: var(--orange); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-grid .full { grid-column: 1 / -1; }
-    .form-panel label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
-    .form-panel input, .form-panel select, .form-panel textarea {
-      width: 100%; padding: 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 14px; font-family: inherit; outline: none;
-    }
-    .form-panel input:focus, .form-panel select:focus, .form-panel textarea:focus {
-      border-color: var(--orange);
-    }
-    .form-panel textarea { resize: vertical; }
-    .image-preview {
-      width: 100px; height: 120px; object-fit: cover; border-radius: 8px;
-      border: 1px solid var(--border); margin-top: 8px; display: none;
-    }
-    .image-preview.show { display: block; }
-    .form-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
-
-    .upload-box {
-      border: 2px dashed var(--border); border-radius: 8px; padding: 20px;
-      text-align: center; cursor: pointer; transition: all .2s;
-    }
-    .upload-box:hover { border-color: var(--orange); background: #fff9f2; }
-    .upload-box input[type="file"] { display: none; }
-    .upload-box p { color: var(--muted); font-size: 13px; margin-top: 6px; }
-    .upload-icon { font-size: 28px; }
-
-    .empty-state { text-align: center; padding: 40px; color: var(--muted); }
-    .admin-footer { margin-top: 20px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .status-msg {
-      text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 12px;
-      font-size: 14px; font-weight: 600; display: none;
-    }
-    .status-msg.show { display: block; }
-    .status-msg.success { background: #d4edda; color: #155724; }
-    .status-msg.error { background: #f8d7da; color: #721c24; }
-    .status-msg.loading { background: #fff3cd; color: #856404; }
-
-    .settings-panel {
-      display: none; background: var(--card); padding: 24px;
-      border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px;
-    }
-    .settings-panel.show { display: block; }
-    .settings-panel h2 { font-size: 18px; margin-bottom: 16px; color: var(--orange); }
-
-    @media (max-width: 600px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .products-table th:nth-child(3), .products-table td:nth-child(3),
-      .products-table th:nth-child(5), .products-table td:nth-child(5) { display: none; }
-      .admin-header { flex-direction: column; gap: 12px; }
-    }
+    .login-box input:focus { outline: none; border-color: #c9a227; }
+    .login-error { color: #d32f2f; font-size: 14px; margin-top: 8px; }
+    .login-hint { color: #888; font-size: 13px; margin-top: 12px; }
   </style>
 </head>
 <body>
 
+  <!-- شاشة تسجيل الدخول -->
   <div class="login-box" id="loginBox">
     <h2>🔐 لوحة التحكم — أناقة</h2>
     <input type="text" id="adminUser" placeholder="اسم المستخدم" autocomplete="username">
     <input type="password" id="adminPass" placeholder="كلمة السر" autocomplete="current-password">
+    <input type="password" id="ghToken" placeholder="GitHub Token (مرة واحدة فقط)">
     <button class="admin-btn btn-primary" id="loginBtn">دخول</button>
     <p class="login-error" id="loginError" style="display:none;">البيانات غير صحيحة</p>
-    <p class="login-hint">أدخل بيانات الدخول الخاصة بك</p>
+    <p class="login-hint">أدخل اسم المستخدم + كلمة السر + التوكن (مرة واحدة فقط)</p>
   </div>
 
-  <div class="admin-wrap admin-panel" id="adminPanel">
-    <div class="admin-header">
-      <h1>📦 إدارة المنتجات — أناقة</h1>
-      <div class="actions">
-        <a href="index.html" class="admin-btn btn-outline" target="_blank">👁️ عرض المتجر</a>
-        <button class="admin-btn btn-outline" id="settingsBtn">⚙️ الإعدادات</button>
-        <button class="admin-btn btn-primary" id="addNewBtn">➕ منتج جديد</button>
-        <button class="admin-btn btn-outline" id="logoutBtn">🚪 خروج</button>
+  <!-- لوحة التحكم -->
+  <div id="adminPanel" style="display:none;">
+    <header class="admin-header">
+      <h1>لوحة التحكم — أناقة</h1>
+      <button id="logoutBtn" class="admin-btn btn-secondary">خروج</button>
+    </header>
+
+    <div class="admin-tabs">
+      <button class="tab-btn active" data-tab="products">📦 المنتجات</button>
+      <button class="tab-btn" data-tab="settings">⚙️ الإعدادات</button>
+    </div>
+
+    <!-- تبويب المنتجات -->
+    <div id="tab-products" class="tab-content active">
+      <div class="admin-toolbar">
+        <button id="addProductBtn" class="admin-btn btn-primary">➕ منتج جديد</button>
+        <span id="productsCount" class="admin-count"></span>
+      </div>
+      <div id="productsList" class="products-list"></div>
+    </div>
+
+    <!-- تبويب الإعدادات -->
+    <div id="tab-settings" class="tab-content">
+      <div class="settings-form">
+        <label>اسم المتجر
+          <input type="text" id="settingStoreName">
+        </label>
+        <label>رقم واتساب
+          <input type="text" id="settingWhatsapp">
+        </label>
+        <label>العملة
+          <input type="text" id="settingCurrency">
+        </label>
+        <label>حد التوصيل المجاني
+          <input type="number" id="settingFreeShipping">
+        </label>
+        <label>تكلفة التوصيل
+          <input type="number" id="settingShippingCost">
+        </label>
+        <label>الإعلان العلوي
+          <input type="text" id="settingAnnouncement">
+        </label>
+        <button id="saveSettingsBtn" class="admin-btn btn-primary">💾 حفظ الإعدادات</button>
       </div>
     </div>
 
-    <div class="status-msg" id="statusMsg"></div>
+    <div id="statusMessage" class="status-message"></div>
+  </div>
 
-    <div class="settings-panel" id="settingsPanel">
-      <h2>⚙️ إعدادات المتجر</h2>
-      <div class="form-grid">
-        <div class="full">
-          <label>رقم الواتساب (بصيغة دولية: +963... أو +90...)</label>
-          <input type="text" id="sWhatsapp" placeholder="+905343283015">
-        </div>
-        <div>
-          <label>حد الشحن المجاني (ل.س)</label>
-          <input type="number" id="sFreeShip" min="0">
-        </div>
-        <div>
-          <label>رسوم التوصيل (ل.س)</label>
-          <input type="number" id="sShipCost" min="0">
-        </div>
-        <div class="full">
-          <label>نص شريط الإعلان</label>
-          <input type="text" id="sAnnouncement">
-        </div>
-      </div>
-      <div class="form-actions">
-        <button class="admin-btn btn-outline" id="closeSettingsBtn">إلغاء</button>
-        <button class="admin-btn btn-primary" id="saveSettingsBtn">💾 حفظ ونشر الإعدادات</button>
-      </div>
-    </div>
-
-    <div class="form-panel" id="formPanel">
-      <h2 id="formTitle">إضافة منتج جديد</h2>
+  <!-- نافذة إضافة/تعديل منتج -->
+  <div id="productModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h2 id="modalTitle">➕ منتج جديد</h2>
       <input type="hidden" id="productId">
-      <div class="form-grid">
-        <div>
-          <label>اسم المنتج *</label>
-          <input type="text" id="pName" required>
-        </div>
-        <div>
-          <label>التصنيف *</label>
-          <select id="pCategory"></select>
-        </div>
-        <div>
-          <label>السعر (ل.س) *</label>
-          <input type="number" id="pPrice" min="0" required>
-        </div>
-        <div>
-          <label>السعر القديم (اختياري)</label>
-          <input type="number" id="pOldPrice" min="0">
-        </div>
-        <div class="full">
-          <label>الوصف</label>
-          <textarea id="pDesc" rows="2"></textarea>
-        </div>
-        <div>
-          <label>المقاسات (فصل بفاصلة)</label>
-          <input type="text" id="pSizes" placeholder="S, M, L, XL">
-        </div>
-        <div>
-          <label>الألوان (فصل بفاصلة)</label>
-          <input type="text" id="pColors" placeholder="أبيض, أسود, أزرق">
-        </div>
-        <div class="full">
-          <label>صورة المنتج</label>
-          <div class="upload-box" id="uploadBox">
-            <div class="upload-icon">📷</div>
-            <p>اضغط لرفع صورة من الجهاز</p>
-            <input type="file" id="pImageFile" accept="image/*">
-          </div>
-          <img class="image-preview" id="imagePreview" alt="معاينة">
-        </div>
+      <label>اسم المنتج
+        <input type="text" id="productName" placeholder="مثال: تيشيرت قطن">
+      </label>
+      <label>السعر
+        <input type="number" id="productPrice" placeholder="120000">
+      </label>
+      <label>السعر القديم (اختياري)
+        <input type="number" id="productOldPrice" placeholder="0">
+      </label>
+      <label>الفئة
+        <select id="productCategory"></select>
+      </label>
+      <label>الوصف
+        <textarea id="productDesc" rows="3"></textarea>
+      </label>
+      <label>المقاسات (افصل بفاصلة)
+        <input type="text" id="productSizes" placeholder="S,M,L,XL">
+      </label>
+      <label>الألوان (افصل بفاصلة)
+        <input type="text" id="productColors" placeholder="أبيض,أسود">
+      </label>
+      <label>صورة المنتج
+        <input type="file" id="productImage" accept="image/*">
+      </label>
+      <div id="imagePreview"></div>
+      <div class="modal-actions">
+        <button id="saveProductBtn" class="admin-btn btn-primary">🚀 نشر المنتج</button>
+        <button id="cancelProductBtn" class="admin-btn btn-secondary">إلغاء</button>
       </div>
-      <div class="form-actions">
-        <button class="admin-btn btn-outline" id="cancelBtn">إلغاء</button>
-        <button class="admin-btn btn-primary" id="saveBtn">🚀 نشر المنتج</button>
-      </div>
-    </div>
-
-    <table class="products-table">
-      <thead>
-        <tr>
-          <th>الصورة</th>
-          <th>الاسم</th>
-          <th>التصنيف</th>
-          <th>السعر</th>
-          <th>المقاسات</th>
-          <th>إجراءات</th>
-        </tr>
-      </thead>
-      <tbody id="productsBody"></tbody>
-    </table>
-
-    <div class="empty-state" id="emptyState" style="display:none;">
-      لا توجد منتجات — اضغط "منتج جديد" لإضافة أول منتج
-    </div>
-
-    <div class="admin-footer">
-      <button class="admin-btn btn-outline" id="refreshBtn">🔄 تحديث من GitHub</button>
-      <button class="admin-btn btn-danger" id="resetBtn">🗑️ إعادة تعيين محلي</button>
     </div>
   </div>
 
