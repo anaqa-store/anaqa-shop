@@ -131,12 +131,10 @@
         currentImages = [];
       }
 
-      // فتح الـ Lightbox عند الضغط على صورة المنتج
       document.addEventListener('click', function(e) {
         const img = e.target.closest('.product-card img, .product-item img, .product-img, .products-grid img');
         if (!img) return;
 
-        // محاولة إيجاد بيانات المنتج من البطاقة
         const card = img.closest('.product-card, .product-item, .product');
         let images = [];
 
@@ -144,20 +142,14 @@
           const idxAttr = card.getAttribute('data-idx');
           const productId = card.getAttribute('data-product-id') || card.getAttribute('data-id');
           const product = products.find(p => String(p.id) === String(productId)) || products[Number(idxAttr)];
-          
+
           if (product) {
-            if (product.images && product.images.length) {
-              images = product.images;
-            } else if (product.image) {
-              images = [product.image];
-            }
+            if (product.images && product.images.length) images = product.images;
+            else if (product.image) images = [product.image];
           }
         }
 
-        // إذا ما لقينا بيانات، نستخدم الصورة نفسها
-        if (!images.length && img.src) {
-          images = [img.src];
-        }
+        if (!images.length && img.src) images = [img.src];
 
         if (images.length) {
           e.preventDefault();
@@ -167,17 +159,11 @@
         }
       });
 
-      // أزرار التنقل
       lbPrev.addEventListener('click', e => { e.stopPropagation(); showImage(currentIndex - 1); });
       lbNext.addEventListener('click', e => { e.stopPropagation(); showImage(currentIndex + 1); });
-
-      // إغلاق
       lbClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
-      lb.addEventListener('click', function(e) {
-        if (e.target === lb) closeLightbox();
-      });
+      lb.addEventListener('click', function(e) { if (e.target === lb) closeLightbox(); });
 
-      // Esc
       document.addEventListener('keydown', function(e) {
         if (lb.style.display !== 'flex') return;
         if (e.key === 'Escape') closeLightbox();
@@ -185,7 +171,6 @@
         if (e.key === 'ArrowRight') showImage(currentIndex + 1);
       });
 
-      // اللمس (Swipe) للموبايل
       let touchStartX = 0;
       lb.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
       lb.addEventListener('touchend', e => {
@@ -195,6 +180,83 @@
           else showImage(currentIndex + 1);
         }
       }, { passive: true });
+    })();
+  </script>
+
+  <!-- ✅ Slideshow تلقائي للصور المتعددة -->
+  <script>
+    (function() {
+      const INTERVAL = 3000;
+      const slideshows = new Map();
+
+      function initSlideshows() {
+        document.querySelectorAll('.product-img-wrap').forEach((wrap, cardIdx) => {
+          if (slideshows.has(wrap)) return; // تجنب التشغيل المزدوج
+
+          const img = wrap.querySelector('.product-img');
+          const dots = wrap.querySelectorAll('.img-dots .dot');
+          if (!img || dots.length < 2) return;
+
+          const card = wrap.closest('.product-card');
+          const pIdx = Number(card?.getAttribute('data-idx') ?? cardIdx);
+          const product = (window.products && window.products[pIdx]) || null;
+
+          let images = [];
+          if (product) {
+            if (product.images && product.images.length) images = product.images;
+            else if (product.image) images = [product.image];
+          }
+          if (images.length < 2) return;
+
+          const state = { idx: 0, timer: null, images, img, dots };
+          slideshows.set(wrap, state);
+
+          function goTo(i) {
+            state.idx = (i + images.length) % images.length;
+            img.src = images[state.idx];
+            dots.forEach((d, k) => d.classList.toggle('active', k === state.idx));
+          }
+
+          function start() {
+            stop();
+            state.timer = setInterval(() => goTo(state.idx + 1), INTERVAL);
+          }
+
+          function stop() {
+            if (state.timer) { clearInterval(state.timer); state.timer = null; }
+          }
+
+          if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) start();
+                else stop();
+              });
+            }, { threshold: 0.3 });
+            observer.observe(wrap);
+          } else {
+            start();
+          }
+
+          // إيقاف مؤقت عند الضغط
+          wrap.addEventListener('click', () => {
+            stop();
+            setTimeout(start, INTERVAL * 2);
+          });
+        });
+      }
+
+      // تشغيل بعد تحميل المنتجات
+      window.addEventListener('load', () => setTimeout(initSlideshows, 1500));
+
+      // إعادة التشغيل عند تحديث المنتجات
+      const origRender = window.renderProducts;
+      if (typeof origRender === 'function') {
+        window.renderProducts = function() {
+          origRender.apply(this, arguments);
+          setTimeout(initSlideshows, 500);
+        };
+      }
     })();
   </script>
 </body>
