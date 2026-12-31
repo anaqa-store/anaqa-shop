@@ -1,15 +1,15 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (مع صور متعددة + تصنيفات جديدة + ضغط تلقائي)
+// admin.js — لوحة تحكم أناقة (رفع الصور كملفات منفصلة + ضغط تلقائي)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
 let products = [];
 let settings = {};
-let currentImages = []; // ✅ مصفوفة صور (حتى 5)
+let currentImages = []; // ✅ مصفوفة صور (روابط أو base64)
 
 const MAX_IMAGES = 5;
-const MAX_WIDTH = 800;   // ✅ أقصى عرض للصورة بعد الضغط
-const JPEG_QUALITY = 0.75; // ✅ جودة الضغط (0-1)
+const MAX_WIDTH = 800;    // أقصى عرض بعد الضغط
+const JPEG_QUALITY = 0.75; // جودة الضغط
 
 function forceShowPanel() {
   const lb = $('loginBox');
@@ -170,6 +170,40 @@ async function publishFileToGithub(path, content, message) {
   return putRes.json();
 }
 
+// ✅ رفع صورة كملف منفصل إلى GitHub (base64 image → path)
+async function uploadImageToGithub(base64Data, fileName) {
+  const token = localStorage.getItem('cf_gh_token');
+  if (!token) throw new Error('التوكن مفقود');
+
+  const path = `products/${fileName}`;
+  const apiUrl = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${path}`;
+
+  // إزالة البادئة data:image/...;base64,
+  const base64Only = base64Data.split(',')[1] || base64Data;
+
+  const body = {
+    message: `رفع صورة ${fileName}`,
+    content: base64Only,
+    branch: GITHUB_CONFIG.branch
+  };
+
+  const putRes = await fetch(apiUrl, {
+    method: 'PUT',
+    headers: {
+      'Authorization': 'token ' + token,
+      'Content-Type': 'application/json',
+      'Accept': 'application/vnd.github.v3+json'
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (!putRes.ok) {
+    const err = await putRes.json().catch(() => ({}));
+    throw new Error(err.message || 'فشل رفع الصورة (كود ' + putRes.status + ')');
+  }
+  return putRes.json();
+}
+
 function getFirstImage(p) {
   if (p.images && p.images.length) return p.images[0];
   return p.image || '';
@@ -297,6 +331,21 @@ async function saveProduct() {
       return;
     }
 
+    // ✅ رفع الصور كملفات منفصلة إذا كانت Base64
+    const imagePaths = [];
+    for (let i = 0; i < currentImages.length; i++) {
+      const img = currentImages[i];
+      if (img.startsWith('data:')) {
+        // رفع الصورة كملف
+        const fileName = `product-${Date.now()}-${i}.jpg`;
+        await uploadImageToGithub(img, fileName);
+        imagePaths.push(`products/${fileName}`);
+      } else {
+        // رابط موجود (صورة قديمة)
+        imagePaths.push(img);
+      }
+    }
+
     const product = {
       name,
       price: Number($('productPrice').value) || 0,
@@ -305,8 +354,8 @@ async function saveProduct() {
       description: $('productDesc').value.trim(),
       sizes: $('productSizes').value.split(',').map(s => s.trim()).filter(Boolean),
       colors: $('productColors').value.split(',').map(s => s.trim()).filter(Boolean),
-      images: [...currentImages],
-      image: currentImages[0] || ''
+      images: imagePaths,
+      image: imagePaths[0] || ''
     };
 
     if (id !== '') products[Number(id)] = product;
@@ -324,7 +373,7 @@ async function saveProduct() {
   }
 }
 
-// ✅ ضغط الصورة تلقائياً (تصغير + تقليل جودة)
+// ✅ ضغط الصورة
 function compressImage(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -353,7 +402,6 @@ function compressImage(file) {
   });
 }
 
-// ✅ رفع عدة صور مع ضغط تلقائي
 async function handleImagesUpload(files) {
   const remaining = MAX_IMAGES - currentImages.length;
   if (remaining <= 0) {
