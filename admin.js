@@ -1,5 +1,5 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (رفع الصور كملفات + ضغط + تغيير كلمة السر)
+// admin.js — لوحة تحكم أناقة (النسخة النهائية)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +29,7 @@ function forceShowLogin() {
   if (lo) lo.classList.add('hidden');
 }
 
-// ✅ قراءة بيانات الدخول من settings.json (مع fallback لـ config.js)
+// ✅ قراءة بيانات الدخول من settings.json
 async function getLoginCredentials() {
   let user = STORE_CONFIG.adminUser;
   let pass = STORE_CONFIG.adminPassword;
@@ -44,6 +44,19 @@ async function getLoginCredentials() {
   return { user, pass };
 }
 
+// ✅ التحقق من صحة التوكن مع GitHub
+async function isTokenValid(token) {
+  if (!token) return false;
+  try {
+    const r = await fetch('https://api.github.com/user', {
+      headers: { 'Authorization': 'token ' + token }
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 function initLogin() {
   const savedToken = localStorage.getItem('cf_gh_token');
   if (savedToken && $('ghToken')) $('ghToken').value = savedToken;
@@ -56,21 +69,27 @@ function initLogin() {
     const pass = $('adminPass').value;
     const token = $('ghToken').value.trim();
 
-    // ✅ التحقق من settings.json أولاً (كلمة السر الجديدة)
-    const creds = await getLoginCredentials();
+    $('loginError').classList.add('hidden');
 
-    if (user !== creds.user || pass !== creds.pass) {
-      $('loginError').classList.remove('hidden');
-      return;
-    }
-    if (!token) {
-      $('loginError').textContent = 'الرجاء إدخال GitHub Token';
-      $('loginError').classList.remove('hidden');
-      return;
+    // ✅ إذا التوكن صحيح → دخول مباشر (حتى لو نسيت كلمة السر)
+    const tokenValid = await isTokenValid(token);
+
+    if (!tokenValid) {
+      // توكن غلط → لازم اسم المستخدم وكلمة السر الصح
+      const creds = await getLoginCredentials();
+      if (user !== creds.user || pass !== creds.pass) {
+        $('loginError').textContent = 'بيانات غير صحيحة أو التوكن غير صالح';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
+      if (!token) {
+        $('loginError').textContent = 'الرجاء إدخال GitHub Token';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
     }
 
     localStorage.setItem('cf_gh_token', token);
-    $('loginError').classList.add('hidden');
     forceShowPanel();
     await loadAllData();
   };
@@ -108,9 +127,8 @@ function fillSettingsForm(s) {
   if ($('settingFreeShipping')) $('settingFreeShipping').value = s.freeShippingThreshold || 0;
   if ($('settingShippingCost')) $('settingShippingCost').value = s.shippingCost || 0;
   if ($('settingAnnouncement')) $('settingAnnouncement').value = s.announcement || '';
-  // ✅ بيانات الدخول
   if ($('settingAdminUser')) $('settingAdminUser').value = s.adminUser || STORE_CONFIG.adminUser;
-  if ($('settingAdminPass')) $('settingAdminPass').value = ''; // فارغة دائماً
+  if ($('settingAdminPass')) $('settingAdminPass').value = '';
 }
 
 async function saveSettings() {
@@ -131,7 +149,6 @@ async function saveSettings() {
     freeShippingThreshold: Number($('settingFreeShipping').value) || 0,
     shippingCost: Number($('settingShippingCost').value) || 0,
     announcement: $('settingAnnouncement').value.trim(),
-    // ✅ بيانات الدخول: إذا فارغة، نحتفظ بالقديمة
     adminUser: newUser || settings.adminUser || STORE_CONFIG.adminUser,
     adminPass: newPass || settings.adminPass || STORE_CONFIG.adminPassword
   };
