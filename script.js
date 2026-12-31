@@ -114,15 +114,18 @@ function renderProducts() {
   productsGrid.innerHTML = filtered.map(p => {
     const imgSrc = getFirstImage(p);
     const imgCount = getImageCount(p);
+
+    // ✅ النقط - باستخدام الكلاس الصحيح img-dots
     const dots = imgCount > 1
-      ? `<div class="image-dots">${Array.from({length: imgCount}).map((_, i) => `<span class="dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
+      ? `<div class="img-dots">${Array.from({length: imgCount}).map((_, i) => `<span class="dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
       : '';
+
     return `
     <div class="product-card" data-id="${p.id}" data-product-id="${p.id}">
       <div class="product-img-wrap" style="position:relative;">
         <img class="product-img" src="${imgSrc}" alt="${p.name}" loading="lazy" style="cursor:zoom-in;">
+        ${dots}
       </div>
-      ${dots}
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <div class="product-desc">${p.desc || p.description || ""}</div>
@@ -336,3 +339,105 @@ modalOverlay.addEventListener("click", closeCheckout);
 
 // ═══ بدء ═══
 init();
+
+// ✅ Lightbox لعرض الصور المتعددة
+(function() {
+  let currentImages = [];
+  let currentIndex = 0;
+
+  // إنشاء Lightbox ديناميكياً إذا مش موجود
+  let lb = document.getElementById('lightbox');
+  if (!lb) {
+    lb = document.createElement('div');
+    lb.id = 'lightbox';
+    lb.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:10000; align-items:center; justify-content:center; padding:16px; direction:ltr;';
+    lb.innerHTML = `
+      <button id="lbClose" style="position:absolute; top:16px; right:16px; background:#f27a1a; color:#fff; border:none; width:44px; height:44px; border-radius:50%; font-size:22px; cursor:pointer; font-weight:bold; z-index:10;">✕</button>
+      <button id="lbPrev" style="position:absolute; left:16px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.9); color:#333; border:none; width:46px; height:46px; border-radius:50%; font-size:24px; cursor:pointer; font-weight:bold; z-index:10;">‹</button>
+      <button id="lbNext" style="position:absolute; right:16px; top:50%; transform:translateY(-50%); background:rgba(255,255,255,0.9); color:#333; border:none; width:46px; height:46px; border-radius:50%; font-size:24px; cursor:pointer; font-weight:bold; z-index:10;">›</button>
+      <img id="lbImg" src="" alt="" style="max-width:94%; max-height:90%; object-fit:contain; border-radius:10px; box-shadow:0 10px 50px rgba(0,0,0,0.8);">
+      <div id="lbCounter" style="position:absolute; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.7); color:#fff; padding:6px 16px; border-radius:20px; font-size:14px; font-weight:600;"></div>
+    `;
+    document.body.appendChild(lb);
+  }
+
+  const lbImg = document.getElementById('lbImg');
+  const lbCounter = document.getElementById('lbCounter');
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
+  const lbClose = document.getElementById('lbClose');
+
+  function showImage(idx) {
+    if (!currentImages.length) return;
+    currentIndex = (idx + currentImages.length) % currentImages.length;
+    lbImg.src = currentImages[currentIndex];
+    lbCounter.textContent = `${currentIndex + 1} / ${currentImages.length}`;
+    lbPrev.style.display = currentImages.length > 1 ? 'block' : 'none';
+    lbNext.style.display = currentImages.length > 1 ? 'block' : 'none';
+  }
+
+  function openLightbox(images, startIdx = 0) {
+    currentImages = images.filter(Boolean);
+    if (!currentImages.length) return;
+    showImage(startIdx);
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lb.style.display = 'none';
+    document.body.style.overflow = '';
+    currentImages = [];
+  }
+
+  // فتح الـ Lightbox عند الضغط على صورة المنتج
+  document.addEventListener('click', function(e) {
+    const img = e.target.closest('.product-img, .product-card img');
+    if (!img) return;
+
+    const card = img.closest('.product-card');
+    let images = [];
+
+    if (card) {
+      const productId = card.getAttribute('data-id') || card.getAttribute('data-product-id');
+      const product = products.find(p => String(p.id) === String(productId));
+      if (product) {
+        images = getAllImages(product);
+      }
+    }
+
+    if (!images.length && img.src) images = [img.src];
+
+    if (images.length) {
+      e.preventDefault();
+      e.stopPropagation();
+      const startIdx = images.indexOf(img.src);
+      openLightbox(images, startIdx >= 0 ? startIdx : 0);
+    }
+  });
+
+  lbPrev.addEventListener('click', e => { e.stopPropagation(); showImage(currentIndex - 1); });
+  lbNext.addEventListener('click', e => { e.stopPropagation(); showImage(currentIndex + 1); });
+  lbClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
+  lb.addEventListener('click', function(e) {
+    if (e.target === lb) closeLightbox();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (lb.style.display !== 'flex') return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showImage(currentIndex - 1);
+    if (e.key === 'ArrowRight') showImage(currentIndex + 1);
+  });
+
+  // Swipe للموبايل
+  let touchStartX = 0;
+  lb.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) {
+      if (dx > 0) showImage(currentIndex - 1);
+      else showImage(currentIndex + 1);
+    }
+  }, { passive: true });
+})();
