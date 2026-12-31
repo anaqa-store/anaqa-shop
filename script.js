@@ -1,8 +1,12 @@
 // ═══ الحالة ═══
-let products = JSON.parse(localStorage.getItem("cf_products")) || (typeof DEFAULT_PRODUCTS !== 'undefined' ? [...DEFAULT_PRODUCTS] : []);
+// ✅ دائماً نقرأ من GitHub (products.json) ونتجاهل الكاش القديم
+let products = [];
 let cart = JSON.parse(localStorage.getItem("cf_cart")) || [];
 let currentCategory = "all";
 let searchQuery = "";
+
+// مسح أي منتجات قديمة مخزنة في المتصفح
+localStorage.removeItem("cf_products");
 
 // ✅ التصنيفات الجديدة (مع إكسسوارات)
 const NEW_CATEGORIES = [
@@ -99,16 +103,14 @@ async function init() {
     }
   } catch (e) { console.log("استخدام الإعدادات الافتراضية"); }
 
-  // ✅ تحميل المنتجات من GitHub
+  // ✅ تحميل المنتجات من GitHub (فقط)
   try {
     const prodRes = await fetch(`https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.productsPath}?t=${Date.now()}`);
     if (prodRes.ok) {
       const data = await prodRes.json();
-      if (Array.isArray(data) && data.length > 0) {
-        products = data;
-      }
+      products = Array.isArray(data) ? data : [];
     }
-  } catch (e) { console.log("استخدام المنتجات المحلية"); }
+  } catch (e) { console.log("خطأ في تحميل المنتجات"); }
 
   // ✅ إصلاح المقاسات والألوان
   normalizeProducts();
