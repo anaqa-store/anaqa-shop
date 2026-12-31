@@ -1,5 +1,5 @@
 // ═══ الحالة ═══
-let products = JSON.parse(localStorage.getItem("cf_products")) || [...DEFAULT_PRODUCTS];
+let products = JSON.parse(localStorage.getItem("cf_products")) || (typeof DEFAULT_PRODUCTS !== 'undefined' ? [...DEFAULT_PRODUCTS] : []);
 let cart = JSON.parse(localStorage.getItem("cf_cart")) || [];
 let currentCategory = "all";
 let searchQuery = "";
@@ -42,6 +42,12 @@ function getFirstImage(p) {
 function getImageCount(p) {
   if (p.images && p.images.length) return p.images.length;
   return p.image ? 1 : 0;
+}
+
+// ✅ دالة مساعدة: كل صور المنتج
+function getAllImages(p) {
+  if (p.images && p.images.length) return p.images;
+  return p.image ? [p.image] : [];
 }
 
 // ═══ تهيئة ═══
@@ -92,7 +98,9 @@ function renderCategories() {
 function renderProducts() {
   let filtered = products.filter(p => {
     const matchCat = currentCategory === "all" || p.category === currentCategory;
-    const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || (p.desc || "").toLowerCase().includes(searchQuery.toLowerCase());
+    const name = (p.name || "").toLowerCase();
+    const desc = (p.desc || p.description || "").toLowerCase();
+    const matchSearch = name.includes(searchQuery.toLowerCase()) || desc.includes(searchQuery.toLowerCase());
     return matchCat && matchSearch;
   });
 
@@ -107,14 +115,14 @@ function renderProducts() {
     const imgSrc = getFirstImage(p);
     const imgCount = getImageCount(p);
     return `
-    <div class="product-card" data-id="${p.id}">
+    <div class="product-card" data-id="${p.id}" data-product-id="${p.id}">
       <div class="product-img-wrap" style="position:relative;">
-        <img class="product-img" src="${imgSrc}" alt="${p.name}" loading="lazy">
-        ${imgCount > 1 ? `<span class="img-count-badge" style="position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,0.7); color:#fff; padding:4px 10px; border-radius:16px; font-size:12px; font-weight:600;">📸 ${imgCount}</span>` : ""}
+        <img class="product-img" src="${imgSrc}" alt="${p.name}" loading="lazy" style="cursor:zoom-in;">
+        ${imgCount > 1 ? `<span class="img-count-badge" style="position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,0.7); color:#fff; padding:4px 10px; border-radius:16px; font-size:12px; font-weight:600; pointer-events:none;">📸 ${imgCount}</span>` : ""}
       </div>
       <div class="product-info">
         <div class="product-name">${p.name}</div>
-        <div class="product-desc">${p.desc || ""}</div>
+        <div class="product-desc">${p.desc || p.description || ""}</div>
         <div class="product-rating">⭐ ${p.rating || 0} (${p.reviews || 0})</div>
         <div class="product-price-row">
           <span class="product-price">${p.price} ${STORE_CONFIG.currency}</span>
