@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "name": "صورة",
+    "price": 200,
+    "oldPrice": 250,
+    "category": "ملابس",
+    "description": "صورة",
+    "sizes": [
+      "S.M.L"
+    ],
+    "colors": [
+      "اسود ابيض"
+    ],
+    "image": ""
+  }
+]
