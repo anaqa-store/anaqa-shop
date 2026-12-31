@@ -4,13 +4,14 @@ let cart = JSON.parse(localStorage.getItem("cf_cart")) || [];
 let currentCategory = "all";
 let searchQuery = "";
 
-// ✅ التصنيفات الجديدة
+// ✅ التصنيفات الجديدة (مع إكسسوارات)
 const NEW_CATEGORIES = [
   { id: "رجالي", name: "رجالي", icon: "👔" },
   { id: "نسائي", name: "نسائي", icon: "👗" },
   { id: "لانجري", name: "لانجري", icon: "👙" },
   { id: "أطفال", name: "أطفال", icon: "🧒" },
   { id: "بيبي", name: "بيبي", icon: "👶" },
+  { id: "إكسسوارات", name: "إكسسوارات", icon: "👜" },
   { id: "إضافات", name: "إضافات", icon: "✨" }
 ];
 
@@ -112,7 +113,7 @@ async function init() {
   // ✅ إصلاح المقاسات والألوان
   normalizeProducts();
 
-  // ✅ إضافة id تلقائي (يحل مشكلة undefined)
+  // ✅ إضافة id تلقائي
   ensureProductIds();
 
   $("whatsappFloat").href = `https://wa.me/${STORE_CONFIG.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent("مرحباً، عندي استفسار عن منتجاتكم")}`;
@@ -141,7 +142,6 @@ function renderCategories() {
 
 // ═══ المنتجات ═══
 function renderProducts() {
-  // ✅ تأكد إن كل منتج عنده id (احتياطي)
   ensureProductIds();
 
   let filtered = products.filter(p => {
@@ -219,7 +219,6 @@ function renderProducts() {
 
   productsGrid.querySelectorAll(".add-btn").forEach((btn, idx) => {
     btn.addEventListener("click", () => {
-      // ✅ استخدم data-id إذا موجود، وإلا استخدم idx
       const id = btn.dataset.id && btn.dataset.id !== 'undefined' ? btn.dataset.id : idx;
       addToCart(id);
     });
@@ -228,7 +227,6 @@ function renderProducts() {
 
 // ═══ السلة ═══
 function addToCart(id) {
-  // ✅ ابحث بـ id أولاً، وإذا ما لقى — استخدم idx
   let product = products.find(p => String(p.id) === String(id));
   if (!product) {
     const idx = Number(id);
@@ -239,7 +237,6 @@ function addToCart(id) {
     return;
   }
 
-  // ✅ استخدم card مرتبط بالمنتج (وليس id)
   const card = document.querySelector(`.product-card[data-id="${product.id}"]`)
             || document.querySelector(`.add-btn[data-id="${id}"]`)?.closest(".product-card");
 
