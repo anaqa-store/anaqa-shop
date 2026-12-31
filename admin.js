@@ -1,15 +1,15 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (رفع الصور كملفات منفصلة + ضغط تلقائي)
+// admin.js — لوحة تحكم أناقة (رفع الصور كملفات + ضغط + تغيير كلمة السر)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
 let products = [];
 let settings = {};
-let currentImages = []; // ✅ مصفوفة صور (روابط أو base64)
+let currentImages = [];
 
 const MAX_IMAGES = 5;
-const MAX_WIDTH = 800;    // أقصى عرض بعد الضغط
-const JPEG_QUALITY = 0.75; // جودة الضغط
+const MAX_WIDTH = 800;
+const JPEG_QUALITY = 0.75;
 
 function forceShowPanel() {
   const lb = $('loginBox');
@@ -29,6 +29,21 @@ function forceShowLogin() {
   if (lo) lo.classList.add('hidden');
 }
 
+// ✅ قراءة بيانات الدخول من settings.json (مع fallback لـ config.js)
+async function getLoginCredentials() {
+  let user = STORE_CONFIG.adminUser;
+  let pass = STORE_CONFIG.adminPassword;
+  try {
+    const res = await fetch('settings.json?t=' + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      if (data.adminUser) user = data.adminUser;
+      if (data.adminPass) pass = data.adminPass;
+    }
+  } catch (e) {}
+  return { user, pass };
+}
+
 function initLogin() {
   const savedToken = localStorage.getItem('cf_gh_token');
   if (savedToken && $('ghToken')) $('ghToken').value = savedToken;
@@ -41,7 +56,10 @@ function initLogin() {
     const pass = $('adminPass').value;
     const token = $('ghToken').value.trim();
 
-    if (user !== STORE_CONFIG.adminUser || pass !== STORE_CONFIG.adminPassword) {
+    // ✅ التحقق من settings.json أولاً (كلمة السر الجديدة)
+    const creds = await getLoginCredentials();
+
+    if (user !== creds.user || pass !== creds.pass) {
       $('loginError').classList.remove('hidden');
       return;
     }
@@ -90,6 +108,9 @@ function fillSettingsForm(s) {
   if ($('settingFreeShipping')) $('settingFreeShipping').value = s.freeShippingThreshold || 0;
   if ($('settingShippingCost')) $('settingShippingCost').value = s.shippingCost || 0;
   if ($('settingAnnouncement')) $('settingAnnouncement').value = s.announcement || '';
+  // ✅ بيانات الدخول
+  if ($('settingAdminUser')) $('settingAdminUser').value = s.adminUser || STORE_CONFIG.adminUser;
+  if ($('settingAdminPass')) $('settingAdminPass').value = ''; // فارغة دائماً
 }
 
 async function saveSettings() {
@@ -100,20 +121,27 @@ async function saveSettings() {
   status.className = '';
   status.textContent = '';
 
+  const newUser = $('settingAdminUser')?.value.trim();
+  const newPass = $('settingAdminPass')?.value.trim();
+
   const newSettings = {
     storeName: $('settingStoreName').value.trim(),
     whatsapp: $('settingWhatsapp').value.trim(),
     currency: $('settingCurrency').value.trim(),
     freeShippingThreshold: Number($('settingFreeShipping').value) || 0,
     shippingCost: Number($('settingShippingCost').value) || 0,
-    announcement: $('settingAnnouncement').value.trim()
+    announcement: $('settingAnnouncement').value.trim(),
+    // ✅ بيانات الدخول: إذا فارغة، نحتفظ بالقديمة
+    adminUser: newUser || settings.adminUser || STORE_CONFIG.adminUser,
+    adminPass: newPass || settings.adminPass || STORE_CONFIG.adminPassword
   };
 
   try {
     await publishFileToGithub('settings.json', JSON.stringify(newSettings, null, 2), 'تحديث الإعدادات');
     settings = newSettings;
+    if ($('settingAdminPass')) $('settingAdminPass').value = '';
     status.className = 'success';
-    status.textContent = '✅ تم حفظ الإعدادات بنجاح!';
+    status.textContent = '✅ تم حفظ الإعدادات بنجاح!' + (newPass ? ' (كلمة السر تغيرت)' : '');
     showToast('✅ تم الحفظ', 'success');
   } catch (e) {
     status.className = 'error';
@@ -170,7 +198,6 @@ async function publishFileToGithub(path, content, message) {
   return putRes.json();
 }
 
-// ✅ رفع صورة كملف منفصل إلى GitHub (base64 image → path)
 async function uploadImageToGithub(base64Data, fileName) {
   const token = localStorage.getItem('cf_gh_token');
   if (!token) throw new Error('التوكن مفقود');
@@ -178,7 +205,6 @@ async function uploadImageToGithub(base64Data, fileName) {
   const path = `products/${fileName}`;
   const apiUrl = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${path}`;
 
-  // إزالة البادئة data:image/...;base64,
   const base64Only = base64Data.split(',')[1] || base64Data;
 
   const body = {
@@ -291,13 +317,9 @@ window.editProduct = function(index) {
   $('productColors').value = (p.colors || []).join(', ');
   $('productCategory').value = p.category || '';
   $('modalTitle').textContent = 'تعديل المنتج';
-  if (p.images && p.images.length) {
-    currentImages = [...p.images];
-  } else if (p.image) {
-    currentImages = [p.image];
-  } else {
-    currentImages = [];
-  }
+  if (p.images && p.images.length) currentImages = [...p.images];
+  else if (p.image) currentImages = [p.image];
+  else currentImages = [];
   renderImagePreview();
   openModal();
 };
@@ -331,17 +353,14 @@ async function saveProduct() {
       return;
     }
 
-    // ✅ رفع الصور كملفات منفصلة إذا كانت Base64
     const imagePaths = [];
     for (let i = 0; i < currentImages.length; i++) {
       const img = currentImages[i];
       if (img.startsWith('data:')) {
-        // رفع الصورة كملف
         const fileName = `product-${Date.now()}-${i}.jpg`;
         await uploadImageToGithub(img, fileName);
         imagePaths.push(`products/${fileName}`);
       } else {
-        // رابط موجود (صورة قديمة)
         imagePaths.push(img);
       }
     }
@@ -373,7 +392,6 @@ async function saveProduct() {
   }
 }
 
-// ✅ ضغط الصورة
 function compressImage(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
