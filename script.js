@@ -114,12 +114,15 @@ function renderProducts() {
   productsGrid.innerHTML = filtered.map(p => {
     const imgSrc = getFirstImage(p);
     const imgCount = getImageCount(p);
+    const dots = imgCount > 1
+      ? `<div class="image-dots">${Array.from({length: imgCount}).map((_, i) => `<span class="dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
+      : '';
     return `
     <div class="product-card" data-id="${p.id}" data-product-id="${p.id}">
       <div class="product-img-wrap" style="position:relative;">
         <img class="product-img" src="${imgSrc}" alt="${p.name}" loading="lazy" style="cursor:zoom-in;">
-        ${imgCount > 1 ? `<span class="img-count-badge" style="position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,0.7); color:#fff; padding:4px 10px; border-radius:16px; font-size:12px; font-weight:600; pointer-events:none;">📸 ${imgCount}</span>` : ""}
       </div>
+      ${dots}
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <div class="product-desc">${p.desc || p.description || ""}</div>
