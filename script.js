@@ -4,6 +4,16 @@ let cart = JSON.parse(localStorage.getItem("cf_cart")) || [];
 let currentCategory = "all";
 let searchQuery = "";
 
+// ✅ التصنيفات الجديدة
+const NEW_CATEGORIES = [
+  { id: "رجالي", name: "رجالي", icon: "👔" },
+  { id: "نسائي", name: "نسائي", icon: "👗" },
+  { id: "لانجري", name: "لانجري", icon: "👙" },
+  { id: "أطفال", name: "أطفال", icon: "🧒" },
+  { id: "بيبي", name: "بيبي", icon: "👶" },
+  { id: "إضافات", name: "إضافات", icon: "✨" }
+];
+
 // ═══ عناصر DOM ═══
 const $ = id => document.getElementById(id);
 const productsGrid = $("productsGrid");
@@ -21,6 +31,18 @@ const orderSummary = $("orderSummary");
 const searchInput = $("searchInput");
 const sectionTitle = $("sectionTitle");
 const emptyMsg = $("emptyMsg");
+
+// ✅ دالة مساعدة: أول صورة للمنتج
+function getFirstImage(p) {
+  if (p.images && p.images.length) return p.images[0];
+  return p.image || "";
+}
+
+// ✅ دالة مساعدة: عدد الصور للمنتج
+function getImageCount(p) {
+  if (p.images && p.images.length) return p.images.length;
+  return p.image ? 1 : 0;
+}
 
 // ═══ تهيئة ═══
 async function init() {
@@ -51,7 +73,7 @@ async function init() {
 // ═══ التصنيفات ═══
 function renderCategories() {
   let html = `<button class="cat-chip active" data-cat="all">الكل</button>`;
-  CATEGORIES.forEach(c => {
+  NEW_CATEGORIES.forEach(c => {
     html += `<button class="cat-chip" data-cat="${c.id}">${c.icon} ${c.name}</button>`;
   });
   categoriesEl.innerHTML = html;
@@ -60,7 +82,7 @@ function renderCategories() {
       categoriesEl.querySelectorAll(".cat-chip").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentCategory = btn.dataset.cat;
-      sectionTitle.textContent = currentCategory === "all" ? "كل المنتجات" : CATEGORIES.find(c => c.id === currentCategory).name;
+      sectionTitle.textContent = currentCategory === "all" ? "كل المنتجات" : NEW_CATEGORIES.find(c => c.id === currentCategory).name;
       renderProducts();
     });
   });
@@ -81,9 +103,15 @@ function renderProducts() {
   }
   emptyMsg.style.display = "none";
 
-  productsGrid.innerHTML = filtered.map(p => `
-    <div class="product-card">
-      <img class="product-img" src="${p.image}" alt="${p.name}" loading="lazy">
+  productsGrid.innerHTML = filtered.map(p => {
+    const imgSrc = getFirstImage(p);
+    const imgCount = getImageCount(p);
+    return `
+    <div class="product-card" data-id="${p.id}">
+      <div class="product-img-wrap" style="position:relative;">
+        <img class="product-img" src="${imgSrc}" alt="${p.name}" loading="lazy">
+        ${imgCount > 1 ? `<span class="img-count-badge" style="position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,0.7); color:#fff; padding:4px 10px; border-radius:16px; font-size:12px; font-weight:600;">📸 ${imgCount}</span>` : ""}
+      </div>
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <div class="product-desc">${p.desc || ""}</div>
@@ -107,7 +135,8 @@ function renderProducts() {
         <button class="add-btn" data-id="${p.id}">أضف للسلة</button>
       </div>
     </div>
-  `).join("");
+  `;
+  }).join("");
 
   productsGrid.querySelectorAll(".product-card").forEach(card => {
     card.querySelectorAll(".size-btn").forEach(btn => {
@@ -150,7 +179,7 @@ function addToCart(id) {
   const key = `${id}-${size}-${color}`;
   const existing = cart.find(i => i.key === key);
   if (existing) existing.qty++;
-  else cart.push({ key, id, name: product.name, price: product.price, image: product.image, size, color, qty: 1 });
+  else cart.push({ key, id, name: product.name, price: product.price, image: getFirstImage(product), size, color, qty: 1 });
 
   saveCart();
   updateCartUI();
