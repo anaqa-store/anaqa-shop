@@ -713,7 +713,9 @@ body {
   .products-table th:nth-child(3), .products-table td:nth-child(3),
   .products-table th:nth-child(5), .products-table td:nth-child(5) { display: none; }
   .admin-header { flex-direction: column; gap: 12px; }
-}/* ===== ADMIN STYLES ===== */
+}
+
+/* ===== ADMIN STYLES ===== */
 .admin-page {
   max-width: 1200px;
   margin: 20px auto;
@@ -791,7 +793,9 @@ body {
 
 .admin-panel button:hover {
   background: #d96500;
-}/* ============================================
+}
+
+/* ============================================
    ADMIN PANEL — FULL STYLES (مطابق admin.html)
    ============================================ */
 
@@ -1138,39 +1142,53 @@ body {
     padding: 8px 14px;
     font-size: 13px;
   }
-/* ═══ ✅ نقط الصور المتعددة (Pagination Dots) ═══ */
-.image-dots {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  margin: 8px 0 4px;
-  padding: 0;
 }
 
-.image-dots .dot {
+/* ═══ ✅ نقط الصور المتعددة — الكلاس الصحيح (img-dots) ═══ */
+.product-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.img-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 5px 9px;
+  border-radius: 14px;
+  z-index: 3;
+}
+
+.img-dots .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #d0d0d0;
-  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.55);
+  transition: all 0.2s;
   display: inline-block;
 }
 
-.image-dots .dot.active {
-  background: var(--orange, #f27a1a);
-  width: 9px;
-  height: 9px;
-  box-shadow: 0 0 0 2px rgba(242, 122, 26, 0.2);
+.img-dots .dot.active {
+  background: #f27a1a;
+  width: 18px;
+  border-radius: 4px;
+}
+
+/* إخفاء شارة عدد الصور إذا بدك النقط فقط */
+.img-count-badge {
+  display: none !important;
 }
 
 @media (max-width: 600px) {
-  .image-dots .dot {
+  .img-dots .dot {
     width: 6px;
     height: 6px;
   }
-  .image-dots .dot.active {
-    width: 8px;
-    height: 8px;
+  .img-dots .dot.active {
+    width: 14px;
   }
 }
