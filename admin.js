@@ -1,5 +1,5 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (مع صور متعددة + تصنيفات جديدة)
+// admin.js — لوحة تحكم أناقة (مع صور متعددة + تصنيفات جديدة + ضغط تلقائي)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -8,6 +8,8 @@ let settings = {};
 let currentImages = []; // ✅ مصفوفة صور (حتى 5)
 
 const MAX_IMAGES = 5;
+const MAX_WIDTH = 800;   // ✅ أقصى عرض للصورة بعد الضغط
+const JPEG_QUALITY = 0.75; // ✅ جودة الضغط (0-1)
 
 function forceShowPanel() {
   const lb = $('loginBox');
@@ -322,7 +324,37 @@ async function saveProduct() {
   }
 }
 
-function handleImagesUpload(files) {
+// ✅ ضغط الصورة تلقائياً (تصغير + تقليل جودة)
+function compressImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > MAX_WIDTH) {
+          h = Math.round((h * MAX_WIDTH) / w);
+          w = MAX_WIDTH;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob((blob) => {
+          const reader2 = new FileReader();
+          reader2.onload = (e2) => resolve(e2.target.result);
+          reader2.readAsDataURL(blob);
+        }, 'image/jpeg', JPEG_QUALITY);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ✅ رفع عدة صور مع ضغط تلقائي
+async function handleImagesUpload(files) {
   const remaining = MAX_IMAGES - currentImages.length;
   if (remaining <= 0) {
     showToast('⚠️ الحد الأقصى ' + MAX_IMAGES + ' صور', 'error');
@@ -332,14 +364,11 @@ function handleImagesUpload(files) {
   if (files.length > remaining) {
     showToast('⚠️ تم أخذ أول ' + remaining + ' صور فقط (الحد ' + MAX_IMAGES + ')', 'error');
   }
-  toRead.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = e => {
-      currentImages.push(e.target.result);
-      renderImagePreview();
-    };
-    reader.readAsDataURL(file);
-  });
+  for (const file of toRead) {
+    const compressed = await compressImage(file);
+    currentImages.push(compressed);
+    renderImagePreview();
+  }
 }
 
 function showToast(msg, type = '') {
