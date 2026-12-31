@@ -50,6 +50,23 @@ function getAllImages(p) {
   return p.image ? [p.image] : [];
 }
 
+// ✅ دالة مساعدة: إصلاح المقاسات والألوان إذا كانت نص واحد
+function normalizeArray(arr) {
+  if (!Array.isArray(arr)) return [];
+  if (arr.length === 1 && typeof arr[0] === 'string' && (arr[0].includes(',') || arr[0].includes('،'))) {
+    return arr[0].split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  }
+  return arr;
+}
+
+function normalizeProducts() {
+  products = products.map(p => ({
+    ...p,
+    sizes: normalizeArray(p.sizes),
+    colors: normalizeArray(p.colors)
+  }));
+}
+
 // ═══ تهيئة ═══
 async function init() {
   $("announcement").textContent = STORE_CONFIG.announcement;
@@ -69,6 +86,20 @@ async function init() {
       }
     }
   } catch (e) { console.log("استخدام الإعدادات الافتراضية"); }
+
+  // ✅ تحميل المنتجات من GitHub
+  try {
+    const prodRes = await fetch(`https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.productsPath}?t=${Date.now()}`);
+    if (prodRes.ok) {
+      const data = await prodRes.json();
+      if (Array.isArray(data) && data.length > 0) {
+        products = data;
+      }
+    }
+  } catch (e) { console.log("استخدام المنتجات المحلية"); }
+
+  // ✅ إصلاح المقاسات والألوان (نص → مصفوفة)
+  normalizeProducts();
 
   $("whatsappFloat").href = `https://wa.me/${STORE_CONFIG.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent("مرحباً، عندي استفسار عن منتجاتكم")}`;
   renderCategories();
@@ -114,8 +145,10 @@ function renderProducts() {
   productsGrid.innerHTML = filtered.map(p => {
     const imgSrc = getFirstImage(p);
     const imgCount = getImageCount(p);
+    const sizes = normalizeArray(p.sizes);
+    const colors = normalizeArray(p.colors);
 
-    // ✅ النقط - باستخدام الكلاس الصحيح img-dots
+    // ✅ النقط
     const dots = imgCount > 1
       ? `<div class="img-dots">${Array.from({length: imgCount}).map((_, i) => `<span class="dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
       : '';
@@ -134,16 +167,16 @@ function renderProducts() {
           <span class="product-price">${p.price} ${STORE_CONFIG.currency}</span>
           ${p.oldPrice ? `<span class="product-old">${p.oldPrice} ${STORE_CONFIG.currency}</span>` : ""}
         </div>
-        ${p.sizes && p.sizes.length ? `
+        ${sizes.length ? `
           <span class="option-label">المقاس:</span>
           <div class="product-options">
-            ${p.sizes.map(s => `<button class="option-btn size-btn" data-size="${s}">${s}</button>`).join("")}
+            ${sizes.map(s => `<button class="option-btn size-btn" data-size="${s}">${s}</button>`).join("")}
           </div>
         ` : ""}
-        ${p.colors && p.colors.length ? `
+        ${colors.length ? `
           <span class="option-label">اللون:</span>
           <div class="product-options">
-            ${p.colors.map(c => `<button class="option-btn color-btn" data-color="${c}">${c}</button>`).join("")}
+            ${colors.map(c => `<button class="option-btn color-btn" data-color="${c}">${c}</button>`).join("")}
           </div>
         ` : ""}
         <button class="add-btn" data-id="${p.id}">أضف للسلة</button>
@@ -152,6 +185,7 @@ function renderProducts() {
   `;
   }).join("");
 
+  // ✅ ربط أزرار المقاسات والألوان
   productsGrid.querySelectorAll(".product-card").forEach(card => {
     card.querySelectorAll(".size-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -167,6 +201,7 @@ function renderProducts() {
     });
   });
 
+  // ✅ ربط زر أضف للسلة
   productsGrid.querySelectorAll(".add-btn").forEach(btn => {
     btn.addEventListener("click", () => addToCart(Number(btn.dataset.id)));
   });
@@ -181,11 +216,14 @@ function addToCart(id) {
   const size = card?.querySelector(".size-btn.selected")?.dataset.size || "";
   const color = card?.querySelector(".color-btn.selected")?.dataset.color || "";
 
-  if (product.sizes?.length && !size) {
+  const sizes = normalizeArray(product.sizes);
+  const colors = normalizeArray(product.colors);
+
+  if (sizes.length && !size) {
     alert("الرجاء اختيار المقاس أولاً");
     return;
   }
-  if (product.colors?.length && !color) {
+  if (colors.length && !color) {
     alert("الرجاء اختيار اللون أولاً");
     return;
   }
@@ -345,7 +383,6 @@ init();
   let currentImages = [];
   let currentIndex = 0;
 
-  // إنشاء Lightbox ديناميكياً إذا مش موجود
   let lb = document.getElementById('lightbox');
   if (!lb) {
     lb = document.createElement('div');
@@ -390,7 +427,6 @@ init();
     currentImages = [];
   }
 
-  // فتح الـ Lightbox عند الضغط على صورة المنتج
   document.addEventListener('click', function(e) {
     const img = e.target.closest('.product-img, .product-card img');
     if (!img) return;
@@ -430,7 +466,6 @@ init();
     if (e.key === 'ArrowRight') showImage(currentIndex + 1);
   });
 
-  // Swipe للموبايل
   let touchStartX = 0;
   lb.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchend', e => {
