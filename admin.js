@@ -1,5 +1,5 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (النسخة النهائية + نسيت كلمة السر)
+// admin.js — لوحة تحكم أناقة (نسيت كلمة السر منفصل)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -61,48 +61,46 @@ function initLogin() {
   const savedToken = localStorage.getItem('cf_gh_token');
   if (savedToken && $('ghToken')) $('ghToken').value = savedToken;
 
+  // ✅ الدخول العادي: لازم user + pass + token صح
   const loginBtn = $('loginBtn');
-  if (!loginBtn) return;
+  if (loginBtn) {
+    loginBtn.onclick = async () => {
+      const user = $('adminUser').value.trim();
+      const pass = $('adminPass').value;
+      const token = $('ghToken').value.trim();
 
-  loginBtn.onclick = async () => {
-    const user = $('adminUser').value.trim();
-    const pass = $('adminPass').value;
-    const token = $('ghToken').value.trim();
+      $('loginError').classList.add('hidden');
 
-    $('loginError').classList.add('hidden');
-
-    // ✅ إذا التوكن صحيح → دخول مباشر (حتى لو نسيت كلمة السر)
-    const tokenValid = await isTokenValid(token);
-
-    if (!tokenValid) {
-      // توكن غلط → لازم اسم المستخدم وكلمة السر الصح
-      const creds = await getLoginCredentials();
-      if (user !== creds.user || pass !== creds.pass) {
-        $('loginError').textContent = 'بيانات غير صحيحة أو التوكن غير صالح';
-        $('loginError').classList.remove('hidden');
-        return;
-      }
       if (!token) {
         $('loginError').textContent = 'الرجاء إدخال GitHub Token';
         $('loginError').classList.remove('hidden');
         return;
       }
-    }
 
-    localStorage.setItem('cf_gh_token', token);
-    forceShowPanel();
-    await loadAllData();
-  };
+      // 1) تحقق من user + pass
+      const creds = await getLoginCredentials();
+      if (user !== creds.user || pass !== creds.pass) {
+        $('loginError').textContent = 'بيانات غير صحيحة';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
 
-  const logoutBtn = $('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.onclick = () => {
-      localStorage.removeItem('cf_gh_token');
-      location.reload();
+      // 2) تحقق من التوكن مع GitHub
+      const tokenValid = await isTokenValid(token);
+      if (!tokenValid) {
+        $('loginError').textContent = 'التوكن غير صالح';
+        $('loginError').classList.remove('hidden');
+        return;
+      }
+
+      // ✅ كل شيء صح → دخول
+      localStorage.setItem('cf_gh_token', token);
+      forceShowPanel();
+      await loadAllData();
     };
   }
 
-  // ✅ زر "نسيت كلمة السر؟" — يفتح نافذة التوكن
+  // ✅ زر نسيت كلمة السر → فتح نافذة التوكن
   const forgotBtn = $('forgotPassLink');
   if (forgotBtn) {
     forgotBtn.onclick = () => {
@@ -118,7 +116,7 @@ function initLogin() {
     };
   }
 
-  // ✅ زر "دخول" داخل نافذة نسيت كلمة السر
+  // ✅ دخول بالتوكن فقط (من نافذة نسيت كلمة السر)
   const recoverBtn = $('recoverLoginBtn');
   if (recoverBtn) {
     recoverBtn.onclick = async () => {
@@ -128,6 +126,7 @@ function initLogin() {
       if (!token) {
         err.textContent = 'الرجاء إدخال التوكن';
         err.style.display = 'block';
+        err.style.color = '#e74c3c';
         return;
       }
 
@@ -151,11 +150,20 @@ function initLogin() {
     };
   }
 
-  // ✅ زر "إلغاء" في نافذة نسيت كلمة السر
+  // ✅ إلغاء
   const cancelBtn = $('recoverCancelBtn');
   if (cancelBtn) {
     cancelBtn.onclick = () => {
       $('forgotPassModal').classList.add('hidden');
+    };
+  }
+
+  // ✅ خروج
+  const logoutBtn = $('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.onclick = () => {
+      localStorage.removeItem('cf_gh_token');
+      location.reload();
     };
   }
 }
