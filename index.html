@@ -142,14 +142,19 @@
           const idxAttr = card.getAttribute('data-idx');
           const productId = card.getAttribute('data-product-id') || card.getAttribute('data-id');
           const product = products.find(p => String(p.id) === String(productId)) || products[Number(idxAttr)];
-
+          
           if (product) {
-            if (product.images && product.images.length) images = product.images;
-            else if (product.image) images = [product.image];
+            if (product.images && product.images.length) {
+              images = product.images;
+            } else if (product.image) {
+              images = [product.image];
+            }
           }
         }
 
-        if (!images.length && img.src) images = [img.src];
+        if (!images.length && img.src) {
+          images = [img.src];
+        }
 
         if (images.length) {
           e.preventDefault();
@@ -162,7 +167,9 @@
       lbPrev.addEventListener('click', e => { e.stopPropagation(); showImage(currentIndex - 1); });
       lbNext.addEventListener('click', e => { e.stopPropagation(); showImage(currentIndex + 1); });
       lbClose.addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
-      lb.addEventListener('click', function(e) { if (e.target === lb) closeLightbox(); });
+      lb.addEventListener('click', function(e) {
+        if (e.target === lb) closeLightbox();
+      });
 
       document.addEventListener('keydown', function(e) {
         if (lb.style.display !== 'flex') return;
@@ -187,11 +194,11 @@
   <script>
     (function() {
       const INTERVAL = 3000;
-      const slideshows = new Map();
+      const slideshows = new WeakMap();
 
       function initSlideshows() {
         document.querySelectorAll('.product-img-wrap').forEach((wrap, cardIdx) => {
-          if (slideshows.has(wrap)) return; // تجنب التشغيل المزدوج
+          if (slideshows.has(wrap)) return;
 
           const img = wrap.querySelector('.product-img');
           const dots = wrap.querySelectorAll('.img-dots .dot');
@@ -199,7 +206,7 @@
 
           const card = wrap.closest('.product-card');
           const pIdx = Number(card?.getAttribute('data-idx') ?? cardIdx);
-          const product = (window.products && window.products[pIdx]) || null;
+          const product = (typeof products !== 'undefined' && products) ? products[pIdx] : null;
 
           let images = [];
           if (product) {
@@ -238,7 +245,6 @@
             start();
           }
 
-          // إيقاف مؤقت عند الضغط
           wrap.addEventListener('click', () => {
             stop();
             setTimeout(start, INTERVAL * 2);
@@ -246,10 +252,8 @@
         });
       }
 
-      // تشغيل بعد تحميل المنتجات
       window.addEventListener('load', () => setTimeout(initSlideshows, 1500));
 
-      // إعادة التشغيل عند تحديث المنتجات
       const origRender = window.renderProducts;
       if (typeof origRender === 'function') {
         window.renderProducts = function() {
