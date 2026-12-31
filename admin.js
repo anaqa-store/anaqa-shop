@@ -1,11 +1,13 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (نسخة جذرية نهائية)
+// admin.js — لوحة تحكم أناقة (مع صور متعددة + تصنيفات جديدة)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
 let products = [];
 let settings = {};
-let currentImageBase64 = null;
+let currentImages = []; // ✅ مصفوفة صور (حتى 5)
+
+const MAX_IMAGES = 5;
 
 function forceShowPanel() {
   const lb = $('loginBox');
@@ -166,6 +168,12 @@ async function publishFileToGithub(path, content, message) {
   return putRes.json();
 }
 
+// ✅ دالة مساعدة: استخراج أول صورة من المنتج (للتوافق الخلفي)
+function getFirstImage(p) {
+  if (p.images && p.images.length) return p.images[0];
+  return p.image || '';
+}
+
 function renderProducts() {
   const list = $('productsList');
   const count = $('productsCount');
@@ -175,11 +183,14 @@ function renderProducts() {
     list.innerHTML = '<p style="color:#666">لا توجد منتجات بعد</p>';
     return;
   }
-  list.innerHTML = products.map((p, i) => `
+  list.innerHTML = products.map((p, i) => {
+    const imgSrc = getFirstImage(p);
+    const imgCount = (p.images && p.images.length) || (p.image ? 1 : 0);
+    return `
     <div class="product-row">
-      <img src="${p.image || ''}" alt="">
+      <img src="${imgSrc}" alt="">
       <div class="info">
-        <h3>${p.name || 'بدون اسم'}</h3>
+        <h3>${p.name || 'بدون اسم'} ${imgCount > 1 ? `(${imgCount} صور)` : ''}</h3>
         <p>${p.price || 0} ${settings.currency || 'ل.س'} — ${p.category || ''}</p>
       </div>
       <div class="actions">
@@ -187,7 +198,8 @@ function renderProducts() {
         <button class="btn-danger" onclick="deleteProduct(${i})">🗑️</button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function openModal() {
@@ -202,13 +214,33 @@ function closeModal() {
   m.style.display = 'none';
 }
 
+function renderImagePreview() {
+  const box = $('imagePreview');
+  if (!box) return;
+  if (currentImages.length === 0) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = currentImages.map((src, idx) => `
+    <div style="display:inline-block; position:relative; margin:6px; vertical-align:top;">
+      <img src="${src}" alt="" style="width:80px; height:80px; object-fit:cover; border-radius:6px; border:1px solid #ddd;">
+      <button type="button" onclick="removeImage(${idx})" style="position:absolute; top:-6px; right:-6px; background:#e74c3c; color:#fff; border:none; width:22px; height:22px; border-radius:50%; cursor:pointer; font-size:12px; line-height:1; padding:0;">✕</button>
+    </div>
+  `).join('');
+}
+
+window.removeImage = function(idx) {
+  currentImages.splice(idx, 1);
+  renderImagePreview();
+};
+
 function resetProductForm() {
   ['productId','productName','productPrice','productOldPrice','productDesc','productSizes','productColors'].forEach(id => {
     if ($(id)) $(id).value = '';
   });
   if ($('productImage')) $('productImage').value = '';
   if ($('imagePreview')) $('imagePreview').innerHTML = '';
-  currentImageBase64 = null;
+  currentImages = [];
   if ($('modalTitle')) $('modalTitle').textContent = 'إضافة منتج جديد';
 }
 
@@ -224,10 +256,15 @@ window.editProduct = function(index) {
   $('productColors').value = (p.colors || []).join(', ');
   $('productCategory').value = p.category || '';
   $('modalTitle').textContent = 'تعديل المنتج';
-  if (p.image) {
-    $('imagePreview').innerHTML = `<img src="${p.image}" alt="">`;
-    currentImageBase64 = p.image;
+  // تحميل الصور (صور متعددة أو صورة واحدة قديمة)
+  if (p.images && p.images.length) {
+    currentImages = [...p.images];
+  } else if (p.image) {
+    currentImages = [p.image];
+  } else {
+    currentImages = [];
   }
+  renderImagePreview();
   openModal();
 };
 
@@ -268,7 +305,9 @@ async function saveProduct() {
       description: $('productDesc').value.trim(),
       sizes: $('productSizes').value.split(',').map(s => s.trim()).filter(Boolean),
       colors: $('productColors').value.split(',').map(s => s.trim()).filter(Boolean),
-      image: currentImageBase64 || ''
+      // ✅ صور متعددة + توافق خلفي (image = أول صورة)
+      images: [...currentImages],
+      image: currentImages[0] || ''
     };
 
     if (id !== '') products[Number(id)] = product;
@@ -286,13 +325,25 @@ async function saveProduct() {
   }
 }
 
-function handleImageUpload(file) {
-  const reader = new FileReader();
-  reader.onload = e => {
-    currentImageBase64 = e.target.result;
-    $('imagePreview').innerHTML = `<img src="${currentImageBase64}" alt="">`;
-  };
-  reader.readAsDataURL(file);
+// ✅ رفع عدة صور (حتى 5)
+function handleImagesUpload(files) {
+  const remaining = MAX_IMAGES - currentImages.length;
+  if (remaining <= 0) {
+    showToast('⚠️ الحد الأقصى ' + MAX_IMAGES + ' صور', 'error');
+    return;
+  }
+  const toRead = Array.from(files).slice(0, remaining);
+  if (files.length > remaining) {
+    showToast('⚠️ تم أخذ أول ' + remaining + ' صور فقط (الحد ' + MAX_IMAGES + ')', 'error');
+  }
+  toRead.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      currentImages.push(e.target.result);
+      renderImagePreview();
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 function showToast(msg, type = '') {
@@ -326,13 +377,22 @@ function initAll() {
   if ($('addProductBtn')) $('addProductBtn').onclick = () => { resetProductForm(); openModal(); };
   if ($('saveProductBtn')) $('saveProductBtn').onclick = saveProduct;
   if ($('cancelProductBtn')) $('cancelProductBtn').onclick = closeModal;
-  if ($('productImage')) $('productImage').onchange = e => {
-    if (e.target.files[0]) handleImageUpload(e.target.files[0]);
-  };
 
+  // ✅ حقل الصورة: يقبل عدة صور
+  if ($('productImage')) {
+    $('productImage').multiple = true;
+    $('productImage').onchange = e => {
+      if (e.target.files && e.target.files.length) {
+        handleImagesUpload(e.target.files);
+        e.target.value = ''; // مسح الحقل للسماح بإضافة المزيد
+      }
+    };
+  }
+
+  // ✅ التصنيفات الجديدة
   const catSel = $('productCategory');
   if (catSel && catSel.options.length === 0) {
-    ['ملابس','إكسسوارات','ساعات','هدايا'].forEach(cat => {
+    ['رجالي','نسائي','لانجري','أطفال','بيبي','إضافات'].forEach(cat => {
       const o = document.createElement('option');
       o.value = cat; o.textContent = cat;
       catSel.appendChild(o);
