@@ -168,7 +168,6 @@ async function publishFileToGithub(path, content, message) {
   return putRes.json();
 }
 
-// ✅ دالة مساعدة: استخراج أول صورة من المنتج (للتوافق الخلفي)
 function getFirstImage(p) {
   if (p.images && p.images.length) return p.images[0];
   return p.image || '';
@@ -256,7 +255,6 @@ window.editProduct = function(index) {
   $('productColors').value = (p.colors || []).join(', ');
   $('productCategory').value = p.category || '';
   $('modalTitle').textContent = 'تعديل المنتج';
-  // تحميل الصور (صور متعددة أو صورة واحدة قديمة)
   if (p.images && p.images.length) {
     currentImages = [...p.images];
   } else if (p.image) {
@@ -305,7 +303,6 @@ async function saveProduct() {
       description: $('productDesc').value.trim(),
       sizes: $('productSizes').value.split(',').map(s => s.trim()).filter(Boolean),
       colors: $('productColors').value.split(',').map(s => s.trim()).filter(Boolean),
-      // ✅ صور متعددة + توافق خلفي (image = أول صورة)
       images: [...currentImages],
       image: currentImages[0] || ''
     };
@@ -325,7 +322,6 @@ async function saveProduct() {
   }
 }
 
-// ✅ رفع عدة صور (حتى 5)
 function handleImagesUpload(files) {
   const remaining = MAX_IMAGES - currentImages.length;
   if (remaining <= 0) {
@@ -378,18 +374,16 @@ function initAll() {
   if ($('saveProductBtn')) $('saveProductBtn').onclick = saveProduct;
   if ($('cancelProductBtn')) $('cancelProductBtn').onclick = closeModal;
 
-  // ✅ حقل الصورة: يقبل عدة صور
   if ($('productImage')) {
     $('productImage').multiple = true;
     $('productImage').onchange = e => {
       if (e.target.files && e.target.files.length) {
         handleImagesUpload(e.target.files);
-        e.target.value = ''; // مسح الحقل للسماح بإضافة المزيد
+        e.target.value = '';
       }
     };
   }
 
-  // ✅ التصنيفات الجديدة (مع إكسسوارات)
   const catSel = $('productCategory');
   if (catSel && catSel.options.length === 0) {
     ['رجالي','نسائي','لانجري','أطفال','بيبي','إكسسوارات','إضافات'].forEach(cat => {
@@ -399,7 +393,6 @@ function initAll() {
     });
   }
 
-  // إذا كان التوكن محفوظاً، دخول مباشر
   if (localStorage.getItem('cf_gh_token')) {
     forceShowPanel();
     loadAllData();
@@ -408,7 +401,6 @@ function initAll() {
   }
 }
 
-// ✅ استدعاء مضمون في كل الحالات
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initAll);
 } else {
