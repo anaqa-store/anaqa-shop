@@ -1192,3 +1192,40 @@ body {
     width: 14px;
   }
 }
+/* ✅ نقط الصور المتعددة */
+.product-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.img-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 5px 9px;
+  border-radius: 14px;
+  z-index: 3;
+}
+
+.img-dots .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.2s;
+}
+
+.img-dots .dot.active {
+  background: #f27a1a;
+  width: 18px;
+  border-radius: 4px;
+}
+
+/* إخفاء شارة 📸 إذا موجودة */
+.img-count-badge {
+  display: none !important;
+}
