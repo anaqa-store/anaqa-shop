@@ -389,10 +389,10 @@ function initAll() {
     };
   }
 
-  // ✅ التصنيفات الجديدة
+  // ✅ التصنيفات الجديدة (مع إكسسوارات)
   const catSel = $('productCategory');
   if (catSel && catSel.options.length === 0) {
-    ['رجالي','نسائي','لانجري','أطفال','بيبي','إضافات'].forEach(cat => {
+    ['رجالي','نسائي','لانجري','أطفال','بيبي','إكسسوارات','إضافات'].forEach(cat => {
       const o = document.createElement('option');
       o.value = cat; o.textContent = cat;
       catSel.appendChild(o);
