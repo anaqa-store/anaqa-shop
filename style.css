@@ -1138,3 +1138,39 @@ body {
     padding: 8px 14px;
     font-size: 13px;
   }
+/* ═══ ✅ نقط الصور المتعددة (Pagination Dots) ═══ */
+.image-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0 4px;
+  padding: 0;
+}
+
+.image-dots .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d0d0d0;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.image-dots .dot.active {
+  background: var(--orange, #f27a1a);
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 2px rgba(242, 122, 26, 0.2);
+}
+
+@media (max-width: 600px) {
+  .image-dots .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .image-dots .dot.active {
+    width: 8px;
+    height: 8px;
+  }
+}
