@@ -125,6 +125,21 @@ textarea { min-height: 80px; resize: vertical; }
       </div>
       <label>الإعلان العلوي</label>
       <textarea id="settingAnnouncement"></textarea>
+
+      <!-- ✅ حقول تغيير بيانات الدخول -->
+      <h2 style="margin-top:24px;">🔐 بيانات الدخول للأدمن</h2>
+      <div class="form-grid">
+        <div>
+          <label>اسم المستخدم</label>
+          <input type="text" id="settingAdminUser" placeholder="basel1992">
+        </div>
+        <div>
+          <label>كلمة السر الجديدة (اتركها فارغة لعدم التغيير)</label>
+          <input type="password" id="settingAdminPass" placeholder="••••••••">
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;margin-top:6px;">ملاحظة: كلمة السر تُحفظ في settings.json على GitHub. التوكن هو الحماية الأساسية.</p>
+
       <button id="saveSettingsBtn" class="btn-save">💾 حفظ ونشر الإعدادات</button>
       <div id="statusMessage"></div>
     </div>
