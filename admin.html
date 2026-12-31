@@ -38,6 +38,24 @@ textarea { min-height: 80px; resize: vertical; }
 #loginBox button:hover { background: #d96500; }
 #loginError { color: #e74c3c; font-size: 13px; text-align: center; margin-top: 10px; padding: 8px; background: #fdecea; border-radius: 6px; }
 
+/* ✅ رابط نسيت كلمة السر */
+#forgotPassLink {
+  display: block;
+  text-align: center;
+  margin-top: 14px;
+  color: #f27a1a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+}
+#forgotPassLink:hover { background: #fff3e6; text-decoration: underline; }
+
 .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; background: #fff; padding: 10px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
 .tab-btn { background: #f5f5f5; color: #333; padding: 10px 18px; }
 .tab-btn:hover { background: #f27a1a; color: #fff; }
@@ -68,11 +86,24 @@ textarea { min-height: 80px; resize: vertical; }
 .modal-actions button { flex: 1; }
 #imagePreview img { max-width: 120px; border-radius: 8px; margin-top: 8px; }
 
+/* ✅ نافذة "نسيت كلمة السر" */
+#forgotPassModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+#forgotPassModal .modal-box { max-width: 420px; }
+
 #statusMessage, #statusMessageModal { margin-top: 12px; padding: 10px; border-radius: 8px; text-align: center; font-size: 14px; display: none; }
 #statusMessage.success, #statusMessageModal.success { display: block; background: #d4edda; color: #155724; }
 #statusMessage.error, #statusMessageModal.error { display: block; background: #f8d7da; color: #721c24; }
 
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 2000; opacity: 0; transition: opacity 0.3s; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; z-index: 3000; opacity: 0; transition: opacity 0.3s; }
 .toast.show { opacity: 1; }
 .toast.success { background: #27ae60; }
 .toast.error { background: #e74c3c; }
@@ -81,6 +112,7 @@ textarea { min-height: 80px; resize: vertical; }
 #loginBox.hidden { display: none !important; }
 #adminPanel:not(.hidden) { display: block !important; }
 #logoutBtn.hidden { display: none !important; }
+#forgotPassModal.hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -105,6 +137,7 @@ textarea { min-height: 80px; resize: vertical; }
     <input type="password" id="ghToken" placeholder="ghp_...">
     <div id="loginError" class="hidden">بيانات غير صحيحة</div>
     <button id="loginBtn">دخول</button>
+    <button type="button" id="forgotPassLink">🔑 نسيت كلمة السر؟</button>
   </div>
 
   <div id="adminPanel" class="hidden">
@@ -153,6 +186,23 @@ textarea { min-height: 80px; resize: vertical; }
       <h2>➕ إضافة منتج جديد</h2>
       <p style="color:#666;font-size:13px;margin-bottom:12px">اضغط الزر أدناه لفتح نموذج إضافة المنتج.</p>
       <button id="addProductBtn" class="btn-save">➕ فتح نموذج المنتج</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ نافذة نسيت كلمة السر -->
+<div id="forgotPassModal" class="hidden">
+  <div class="modal-box">
+    <h3>🔑 الدخول بالتوكن فقط</h3>
+    <p style="font-size:13px;color:#666;margin-bottom:12px;">
+      إذا نسيت كلمة السر، حط التوكن الصحيح هنا ورح يفوتك مباشرة.
+    </p>
+    <label>GitHub Token</label>
+    <input type="password" id="recoverToken" placeholder="ghp_...">
+    <div id="recoverError" style="color:#e74c3c;font-size:13px;text-align:center;margin-top:10px;display:none;"></div>
+    <div class="modal-actions">
+      <button id="recoverLoginBtn" class="btn-save" style="margin-top:0;">🚀 دخول</button>
+      <button id="recoverCancelBtn" class="btn-secondary">إلغاء</button>
     </div>
   </div>
 </div>
