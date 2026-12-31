@@ -18,5 +18,20 @@
       "products/product-1798749026590-3.jpg"
     ],
     "image": "products/product-1798749021938-0.jpg"
+  },
+  {
+    "name": "صورة شمسية مميزة",
+    "price": 250,
+    "oldPrice": 300,
+    "category": "إكسسوارات",
+    "description": "صورة شمسية مميزة جانب سور قلعة حلب مناسبة للعرض في المنزل نضيف منظر مميز و جميل لغرفتك",
+    "sizes": [],
+    "colors": [
+      "الوان هادئة وطبيعة"
+    ],
+    "images": [
+      "products/product-1798751285594-0.jpg"
+    ],
+    "image": "products/product-1798751285594-0.jpg"
   }
 ]
