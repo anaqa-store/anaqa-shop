@@ -38,7 +38,7 @@ function getFirstImage(p) {
   return p.image || "";
 }
 
-// ✅ دالة مساعدة: عدد الصور للمنتج
+// ✅ دالة مساعدة: عدد الصور
 function getImageCount(p) {
   if (p.images && p.images.length) return p.images.length;
   return p.image ? 1 : 0;
@@ -50,11 +50,14 @@ function getAllImages(p) {
   return p.image ? [p.image] : [];
 }
 
-// ✅ دالة مساعدة: إصلاح المقاسات والألوان إذا كانت نص واحد
+// ✅ دالة مساعدة: إصلاح المقاسات/الألوان (نص → مصفوفة)
 function normalizeArray(arr) {
   if (!Array.isArray(arr)) return [];
-  if (arr.length === 1 && typeof arr[0] === 'string' && (arr[0].includes(',') || arr[0].includes('،'))) {
-    return arr[0].split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  if (arr.length === 1 && typeof arr[0] === 'string') {
+    const text = arr[0];
+    if (/[,،.\s|\/\\-]/.test(text)) {
+      return text.split(/[,،.\s|\/\\-]+/).map(s => s.trim()).filter(Boolean);
+    }
   }
   return arr;
 }
@@ -64,6 +67,14 @@ function normalizeProducts() {
     ...p,
     sizes: normalizeArray(p.sizes),
     colors: normalizeArray(p.colors)
+  }));
+}
+
+// ✅ إضافة id تلقائي لكل منتج ما عنده id
+function ensureProductIds() {
+  products = products.map((p, idx) => ({
+    ...p,
+    id: (p.id !== undefined && p.id !== null && p.id !== '') ? p.id : `p-${idx}`
   }));
 }
 
@@ -98,8 +109,11 @@ async function init() {
     }
   } catch (e) { console.log("استخدام المنتجات المحلية"); }
 
-  // ✅ إصلاح المقاسات والألوان (نص → مصفوفة)
+  // ✅ إصلاح المقاسات والألوان
   normalizeProducts();
+
+  // ✅ إضافة id تلقائي (يحل مشكلة undefined)
+  ensureProductIds();
 
   $("whatsappFloat").href = `https://wa.me/${STORE_CONFIG.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent("مرحباً، عندي استفسار عن منتجاتكم")}`;
   renderCategories();
@@ -127,6 +141,9 @@ function renderCategories() {
 
 // ═══ المنتجات ═══
 function renderProducts() {
+  // ✅ تأكد إن كل منتج عنده id (احتياطي)
+  ensureProductIds();
+
   let filtered = products.filter(p => {
     const matchCat = currentCategory === "all" || p.category === currentCategory;
     const name = (p.name || "").toLowerCase();
@@ -148,7 +165,6 @@ function renderProducts() {
     const sizes = normalizeArray(p.sizes);
     const colors = normalizeArray(p.colors);
 
-    // ✅ النقط
     const dots = imgCount > 1
       ? `<div class="img-dots">${Array.from({length: imgCount}).map((_, i) => `<span class="dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
       : '';
@@ -185,7 +201,7 @@ function renderProducts() {
   `;
   }).join("");
 
-  // ✅ ربط أزرار المقاسات والألوان
+  // ✅ ربط الأزرار
   productsGrid.querySelectorAll(".product-card").forEach(card => {
     card.querySelectorAll(".size-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -201,18 +217,32 @@ function renderProducts() {
     });
   });
 
-  // ✅ ربط زر أضف للسلة
-  productsGrid.querySelectorAll(".add-btn").forEach(btn => {
-    btn.addEventListener("click", () => addToCart(Number(btn.dataset.id)));
+  productsGrid.querySelectorAll(".add-btn").forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      // ✅ استخدم data-id إذا موجود، وإلا استخدم idx
+      const id = btn.dataset.id && btn.dataset.id !== 'undefined' ? btn.dataset.id : idx;
+      addToCart(id);
+    });
   });
 }
 
 // ═══ السلة ═══
 function addToCart(id) {
-  const product = products.find(p => p.id === id);
-  if (!product) return;
+  // ✅ ابحث بـ id أولاً، وإذا ما لقى — استخدم idx
+  let product = products.find(p => String(p.id) === String(id));
+  if (!product) {
+    const idx = Number(id);
+    if (!isNaN(idx) && products[idx]) product = products[idx];
+  }
+  if (!product) {
+    console.log('❌ المنتج غير موجود:', id);
+    return;
+  }
 
-  const card = document.querySelector(`.add-btn[data-id="${id}"]`)?.closest(".product-card");
+  // ✅ استخدم card مرتبط بالمنتج (وليس id)
+  const card = document.querySelector(`.product-card[data-id="${product.id}"]`)
+            || document.querySelector(`.add-btn[data-id="${id}"]`)?.closest(".product-card");
+
   const size = card?.querySelector(".size-btn.selected")?.dataset.size || "";
   const color = card?.querySelector(".color-btn.selected")?.dataset.color || "";
 
@@ -228,10 +258,19 @@ function addToCart(id) {
     return;
   }
 
-  const key = `${id}-${size}-${color}`;
+  const key = `${product.id}-${size}-${color}`;
   const existing = cart.find(i => i.key === key);
   if (existing) existing.qty++;
-  else cart.push({ key, id, name: product.name, price: product.price, image: getFirstImage(product), size, color, qty: 1 });
+  else cart.push({
+    key,
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    image: getFirstImage(product),
+    size,
+    color,
+    qty: 1
+  });
 
   saveCart();
   updateCartUI();
