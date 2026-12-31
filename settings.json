@@ -4,5 +4,7 @@
   "currency": "ل.س",
   "freeShippingThreshold": 10,
   "shippingCost": 0,
-  "announcement": "🚚 توصيل مجاني للطلبات فوق 10.000ل.س — استبدال خلال 7 أيام"
+  "announcement": "🚚 توصيل مجاني للطلبات فوق 10.000ل.س",
+  "adminUser": "basel1992",
+  "adminPass": "b0534328"
 }
