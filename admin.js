@@ -1,5 +1,5 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (النسخة النهائية)
+// admin.js — لوحة تحكم أناقة (النسخة النهائية + نسيت كلمة السر)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -99,6 +99,63 @@ function initLogin() {
     logoutBtn.onclick = () => {
       localStorage.removeItem('cf_gh_token');
       location.reload();
+    };
+  }
+
+  // ✅ زر "نسيت كلمة السر؟" — يفتح نافذة التوكن
+  const forgotBtn = $('forgotPassLink');
+  if (forgotBtn) {
+    forgotBtn.onclick = () => {
+      const modal = $('forgotPassModal');
+      if (modal) modal.classList.remove('hidden');
+      const err = $('recoverError');
+      if (err) err.style.display = 'none';
+      const input = $('recoverToken');
+      if (input) {
+        input.value = savedToken || '';
+        input.focus();
+      }
+    };
+  }
+
+  // ✅ زر "دخول" داخل نافذة نسيت كلمة السر
+  const recoverBtn = $('recoverLoginBtn');
+  if (recoverBtn) {
+    recoverBtn.onclick = async () => {
+      const token = $('recoverToken').value.trim();
+      const err = $('recoverError');
+
+      if (!token) {
+        err.textContent = 'الرجاء إدخال التوكن';
+        err.style.display = 'block';
+        return;
+      }
+
+      err.textContent = '⏳ جاري التحقق...';
+      err.style.display = 'block';
+      err.style.color = '#f27a1a';
+
+      const valid = await isTokenValid(token);
+
+      if (!valid) {
+        err.textContent = '❌ التوكن غير صالح';
+        err.style.color = '#e74c3c';
+        return;
+      }
+
+      // ✅ توكن صحيح → دخول مباشر
+      localStorage.setItem('cf_gh_token', token);
+      $('forgotPassModal').classList.add('hidden');
+      forceShowPanel();
+      await loadAllData();
+    };
+  }
+
+  // ✅ زر "إلغاء" في نافذة نسيت كلمة السر
+  const cancelBtn = $('recoverCancelBtn');
+  if (cancelBtn) {
+    cancelBtn.onclick = () => {
+      $('forgotPassModal').classList.add('hidden');
     };
   }
 }
