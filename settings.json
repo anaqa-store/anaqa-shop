@@ -1,8 +1,8 @@
 {
   "storeName": "أناقة",
-  "whatsapp": "905343283015",
+  "whatsapp": "+963933100940",
   "currency": "ل.س",
-  "freeShippingThreshold": 500000,
-  "shippingCost": 30000,
-  "announcement": "🚚 توصيل مجاني للطلبات فوق 500,000 ل.س — استبدال خلال 7 أيام"
+  "freeShippingThreshold": 10,
+  "shippingCost": 0,
+  "announcement": "🚚 توصيل مجاني للطلبات فوق 10.000ل.س — استبدال خلال 7 أيام"
 }
