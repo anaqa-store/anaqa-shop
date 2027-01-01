@@ -391,7 +391,6 @@ function renderStockTable() {
     sizes.forEach(size => {
       const key = `${color}|${size}`;
       const qty = toEnglishDigits(currentStock[key] ?? 0);
-      // ✅ lang="en" + dir="ltr" → الأرقام إنجليزية دايماً
       html += `<td><input type="number" value="${qty}" min="0" lang="en" dir="ltr" style="direction:ltr;text-align:center;" data-color="${color}" data-size="${size}" onchange="updateStock('${color}', '${size}', this.value)"></td>`;
     });
     html += `<td><button type="button" class="remove-color-btn" onclick="removeColor('${color}')">✕</button></td></tr>`;
@@ -402,7 +401,6 @@ function renderStockTable() {
 }
 
 window.updateStock = function(color, size, value) {
-  // ✅ تحويل الأرقام العربية لإنجليزية عند الإدخال
   currentStock[`${color}|${size}`] = Number(toEnglishDigits(value)) || 0;
 };
 
