@@ -1,6 +1,7 @@
 // ============================================
 // admin.js — لوحة تحكم أناقة (مخزون + طلبات + API)
 // ✅ يقبل المسافة أو الفاصلة كفاصل
+// ✅ الأرقام إنجليزية دايماً (حتى لو المتصفح عربي)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +23,11 @@ function splitList(str) {
     .split(/[,،\s]+/)
     .map(s => s.trim())
     .filter(Boolean);
+}
+
+// ✅ تحويل الأرقام العربية إلى إنجليزية
+function toEnglishDigits(str) {
+  return String(str).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 }
 
 // ═══ إظهار/إخفاء ═══
@@ -384,8 +390,9 @@ function renderStockTable() {
     html += `<tr><td class="color-cell">${color}</td>`;
     sizes.forEach(size => {
       const key = `${color}|${size}`;
-      const qty = currentStock[key] || 0;
-      html += `<td><input type="number" value="${qty}" min="0" data-color="${color}" data-size="${size}" onchange="updateStock('${color}', '${size}', this.value)"></td>`;
+      const qty = toEnglishDigits(currentStock[key] ?? 0);
+      // ✅ lang="en" + dir="ltr" → الأرقام إنجليزية دايماً
+      html += `<td><input type="number" value="${qty}" min="0" lang="en" dir="ltr" style="direction:ltr;text-align:center;" data-color="${color}" data-size="${size}" onchange="updateStock('${color}', '${size}', this.value)"></td>`;
     });
     html += `<td><button type="button" class="remove-color-btn" onclick="removeColor('${color}')">✕</button></td></tr>`;
   });
@@ -395,7 +402,8 @@ function renderStockTable() {
 }
 
 window.updateStock = function(color, size, value) {
-  currentStock[`${color}|${size}`] = Number(value) || 0;
+  // ✅ تحويل الأرقام العربية لإنجليزية عند الإدخال
+  currentStock[`${color}|${size}`] = Number(toEnglishDigits(value)) || 0;
 };
 
 window.removeColor = function(color) {
@@ -429,7 +437,7 @@ function openColorModal() {
   container.innerHTML = sizes.map(s => `
     <div>
       <label style="margin-top:0; font-size:12px;">${s}</label>
-      <input type="number" id="newStock_${s}" value="5" min="0">
+      <input type="number" id="newStock_${s}" value="5" min="0" lang="en" dir="ltr" style="direction:ltr;text-align:center;">
     </div>
   `).join('');
 }
@@ -450,7 +458,7 @@ function saveColor() {
   sizes.forEach(s => {
     const key = `${name}|${s}`;
     if (currentStock[key] === undefined) {
-      currentStock[key] = Number($(`newStock_${s}`)?.value) || 0;
+      currentStock[key] = Number(toEnglishDigits($(`newStock_${s}`)?.value)) || 0;
     }
   });
 
@@ -552,7 +560,6 @@ async function saveProduct() {
       }
     }
 
-    // ✅ استخدام splitList (يقبل مسافة أو فاصلة)
     const sizes = splitList($('productSizes').value);
     const colors = splitList($('productColors').value);
 
@@ -560,7 +567,7 @@ async function saveProduct() {
     colors.forEach(c => {
       sizes.forEach(s => {
         const key = `${c}|${s}`;
-        finalStock[key] = currentStock[key] ?? 0;
+        finalStock[key] = Number(toEnglishDigits(currentStock[key])) || 0;
       });
     });
 
