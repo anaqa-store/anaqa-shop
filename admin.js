@@ -1,16 +1,22 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (نسيت كلمة السر منفصل)
+// admin.js — لوحة تحكم أناقة (مخزون + طلبات + API)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
 let products = [];
 let settings = {};
 let currentImages = [];
+let currentStock = {}; // { "لون|مقاس": كمية }
 
 const MAX_IMAGES = 5;
 const MAX_WIDTH = 800;
 const JPEG_QUALITY = 0.75;
 
+// ✅ إعدادات API
+const API_URL = 'https://anaqa-api.wwwbaseel518.workers.dev';
+const ADMIN_TOKEN = 'Anaqa@API#2025';
+
+// ═══ إظهار/إخفاء ═══
 function forceShowPanel() {
   const lb = $('loginBox');
   const ap = $('adminPanel');
@@ -29,7 +35,7 @@ function forceShowLogin() {
   if (lo) lo.classList.add('hidden');
 }
 
-// ✅ قراءة بيانات الدخول من settings.json
+// ═══ الدخول ═══
 async function getLoginCredentials() {
   let user = STORE_CONFIG.adminUser;
   let pass = STORE_CONFIG.adminPassword;
@@ -44,7 +50,6 @@ async function getLoginCredentials() {
   return { user, pass };
 }
 
-// ✅ التحقق من صحة التوكن مع GitHub
 async function isTokenValid(token) {
   if (!token) return false;
   try {
@@ -61,14 +66,12 @@ function initLogin() {
   const savedToken = localStorage.getItem('cf_gh_token');
   if (savedToken && $('ghToken')) $('ghToken').value = savedToken;
 
-  // ✅ الدخول العادي: لازم user + pass + token صح
   const loginBtn = $('loginBtn');
   if (loginBtn) {
     loginBtn.onclick = async () => {
       const user = $('adminUser').value.trim();
       const pass = $('adminPass').value;
       const token = $('ghToken').value.trim();
-
       $('loginError').classList.add('hidden');
 
       if (!token) {
@@ -77,7 +80,6 @@ function initLogin() {
         return;
       }
 
-      // 1) تحقق من user + pass
       const creds = await getLoginCredentials();
       if (user !== creds.user || pass !== creds.pass) {
         $('loginError').textContent = 'بيانات غير صحيحة';
@@ -85,7 +87,6 @@ function initLogin() {
         return;
       }
 
-      // 2) تحقق من التوكن مع GitHub
       const tokenValid = await isTokenValid(token);
       if (!tokenValid) {
         $('loginError').textContent = 'التوكن غير صالح';
@@ -93,14 +94,12 @@ function initLogin() {
         return;
       }
 
-      // ✅ كل شيء صح → دخول
       localStorage.setItem('cf_gh_token', token);
       forceShowPanel();
       await loadAllData();
     };
   }
 
-  // ✅ زر نسيت كلمة السر → فتح نافذة التوكن
   const forgotBtn = $('forgotPassLink');
   if (forgotBtn) {
     forgotBtn.onclick = () => {
@@ -116,33 +115,26 @@ function initLogin() {
     };
   }
 
-  // ✅ دخول بالتوكن فقط (من نافذة نسيت كلمة السر)
   const recoverBtn = $('recoverLoginBtn');
   if (recoverBtn) {
     recoverBtn.onclick = async () => {
       const token = $('recoverToken').value.trim();
       const err = $('recoverError');
-
       if (!token) {
         err.textContent = 'الرجاء إدخال التوكن';
         err.style.display = 'block';
         err.style.color = '#e74c3c';
         return;
       }
-
       err.textContent = '⏳ جاري التحقق...';
       err.style.display = 'block';
       err.style.color = '#f27a1a';
-
       const valid = await isTokenValid(token);
-
       if (!valid) {
         err.textContent = '❌ التوكن غير صالح';
         err.style.color = '#e74c3c';
         return;
       }
-
-      // ✅ توكن صحيح → دخول مباشر
       localStorage.setItem('cf_gh_token', token);
       $('forgotPassModal').classList.add('hidden');
       forceShowPanel();
@@ -150,15 +142,11 @@ function initLogin() {
     };
   }
 
-  // ✅ إلغاء
   const cancelBtn = $('recoverCancelBtn');
   if (cancelBtn) {
-    cancelBtn.onclick = () => {
-      $('forgotPassModal').classList.add('hidden');
-    };
+    cancelBtn.onclick = () => { $('forgotPassModal').classList.add('hidden'); };
   }
 
-  // ✅ خروج
   const logoutBtn = $('logoutBtn');
   if (logoutBtn) {
     logoutBtn.onclick = () => {
@@ -168,6 +156,7 @@ function initLogin() {
   }
 }
 
+// ═══ تحميل البيانات ═══
 async function loadAllData() {
   try {
     const s = await fetch('settings.json?t=' + Date.now());
@@ -238,7 +227,6 @@ async function saveSettings() {
 async function publishFileToGithub(path, content, message) {
   const token = localStorage.getItem('cf_gh_token');
   if (!token) throw new Error('التوكن مفقود');
-
   const apiUrl = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${path}`;
 
   function toBase64(str) {
@@ -283,18 +271,14 @@ async function publishFileToGithub(path, content, message) {
 async function uploadImageToGithub(base64Data, fileName) {
   const token = localStorage.getItem('cf_gh_token');
   if (!token) throw new Error('التوكن مفقود');
-
   const path = `products/${fileName}`;
   const apiUrl = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${path}`;
-
   const base64Only = base64Data.split(',')[1] || base64Data;
-
   const body = {
     message: `رفع صورة ${fileName}`,
     content: base64Only,
     branch: GITHUB_CONFIG.branch
   };
-
   const putRes = await fetch(apiUrl, {
     method: 'PUT',
     headers: {
@@ -304,7 +288,6 @@ async function uploadImageToGithub(base64Data, fileName) {
     },
     body: JSON.stringify(body)
   });
-
   if (!putRes.ok) {
     const err = await putRes.json().catch(() => ({}));
     throw new Error(err.message || 'فشل رفع الصورة (كود ' + putRes.status + ')');
@@ -317,6 +300,7 @@ function getFirstImage(p) {
   return p.image || '';
 }
 
+// ═══ عرض المنتجات ═══
 function renderProducts() {
   const list = $('productsList');
   const count = $('productsCount');
@@ -329,12 +313,13 @@ function renderProducts() {
   list.innerHTML = products.map((p, i) => {
     const imgSrc = getFirstImage(p);
     const imgCount = (p.images && p.images.length) || (p.image ? 1 : 0);
+    const stockKeys = p.stock ? Object.keys(p.stock).length : 0;
     return `
     <div class="product-row">
       <img src="${imgSrc}" alt="">
       <div class="info">
         <h3>${p.name || 'بدون اسم'} ${imgCount > 1 ? `(${imgCount} صور)` : ''}</h3>
-        <p>${p.price || 0} ${settings.currency || 'ل.س'} — ${p.category || ''}</p>
+        <p>${p.price || 0} ${settings.currency || 'ل.س'} — ${p.category || ''} ${stockKeys ? `| ${stockKeys} تركيبة` : '| لا stock'}</p>
       </div>
       <div class="actions">
         <button class="btn-secondary" onclick="editProduct(${i})">✏️</button>
@@ -357,6 +342,118 @@ function closeModal() {
   m.style.display = 'none';
 }
 
+// ═══ جدول المخزون ═══
+function getSizesFromInput() {
+  return ($('productSizes')?.value || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+function renderStockTable() {
+  const container = $('stockTableContainer');
+  if (!container) return;
+  
+  const sizes = getSizesFromInput();
+  const colors = Object.keys(currentStock).reduce((acc, key) => {
+    const color = key.split('|')[0];
+    if (!acc.includes(color)) acc.push(color);
+    return acc;
+  }, []);
+
+  if (sizes.length === 0) {
+    container.innerHTML = '<p style="color:#999;font-size:12px;">أدخل المقاسات أولاً</p>';
+    return;
+  }
+
+  if (colors.length === 0) {
+    container.innerHTML = '<p style="color:#999;font-size:12px;">اضغط "إضافة لون جديد"</p>';
+    return;
+  }
+
+  let html = '<table class="stock-table"><thead><tr><th>اللون</th>';
+  sizes.forEach(s => html += `<th>${s}</th>`);
+  html += '<th>حذف</th></tr></thead><tbody>';
+
+  colors.forEach(color => {
+    html += `<tr><td class="color-cell">${color}</td>`;
+    sizes.forEach(size => {
+      const key = `${color}|${size}`;
+      const qty = currentStock[key] || 0;
+      html += `<td><input type="number" value="${qty}" min="0" data-color="${color}" data-size="${size}" onchange="updateStock('${color}', '${size}', this.value)"></td>`;
+    });
+    html += `<td><button type="button" class="remove-color-btn" onclick="removeColor('${color}')">✕</button></td></tr>`;
+  });
+
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+window.updateStock = function(color, size, value) {
+  currentStock[`${color}|${size}`] = Number(value) || 0;
+};
+
+window.removeColor = function(color) {
+  if (!confirm(`حذف لون "${color}"؟`)) return;
+  Object.keys(currentStock).forEach(key => {
+    if (key.startsWith(color + '|')) delete currentStock[key];
+  });
+  renderStockTable();
+};
+
+// ═══ نافذة إضافة لون ═══
+function openColorModal() {
+  const modal = $('colorModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+  if ($('newColorName')) {
+    $('newColorName').value = '';
+    $('newColorName').focus();
+  }
+
+  const sizes = getSizesFromInput();
+  const container = $('colorStockInputs');
+  if (!container) return;
+  
+  if (sizes.length === 0) {
+    container.innerHTML = '<p style="color:#999;font-size:12px;">أدخل المقاسات أولاً</p>';
+    return;
+  }
+
+  container.innerHTML = sizes.map(s => `
+    <div>
+      <label style="margin-top:0; font-size:12px;">${s}</label>
+      <input type="number" id="newStock_${s}" value="5" min="0">
+    </div>
+  `).join('');
+}
+
+function closeColorModal() {
+  const modal = $('colorModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+  }
+}
+
+function saveColor() {
+  const name = $('newColorName')?.value.trim();
+  if (!name) { alert('أدخل اسم اللون'); return; }
+  
+  const sizes = getSizesFromInput();
+  sizes.forEach(s => {
+    const key = `${name}|${s}`;
+    if (currentStock[key] === undefined) {
+      currentStock[key] = Number($(`newStock_${s}`)?.value) || 0;
+    }
+  });
+  
+  closeColorModal();
+  renderStockTable();
+}
+
+// ═══ الصور ═══
 function renderImagePreview() {
   const box = $('imagePreview');
   if (!box) return;
@@ -377,6 +474,7 @@ window.removeImage = function(idx) {
   renderImagePreview();
 };
 
+// ═══ نموذج المنتج ═══
 function resetProductForm() {
   ['productId','productName','productPrice','productOldPrice','productDesc','productSizes','productColors'].forEach(id => {
     if ($(id)) $(id).value = '';
@@ -384,7 +482,9 @@ function resetProductForm() {
   if ($('productImage')) $('productImage').value = '';
   if ($('imagePreview')) $('imagePreview').innerHTML = '';
   currentImages = [];
+  currentStock = {};
   if ($('modalTitle')) $('modalTitle').textContent = 'إضافة منتج جديد';
+  renderStockTable();
 }
 
 window.editProduct = function(index) {
@@ -399,10 +499,12 @@ window.editProduct = function(index) {
   $('productColors').value = (p.colors || []).join(', ');
   $('productCategory').value = p.category || '';
   $('modalTitle').textContent = 'تعديل المنتج';
+  currentStock = p.stock ? { ...p.stock } : {};
   if (p.images && p.images.length) currentImages = [...p.images];
   else if (p.image) currentImages = [p.image];
   else currentImages = [];
   renderImagePreview();
+  renderStockTable();
   openModal();
 };
 
@@ -420,10 +522,8 @@ window.deleteProduct = async function(index) {
 
 async function saveProduct() {
   const btn = $('saveProductBtn');
-  const statusMsg = $('statusMessageModal');
   btn.disabled = true;
   btn.textContent = '⏳ جاري النشر...';
-  if (statusMsg) statusMsg.textContent = '';
 
   try {
     const id = $('productId').value;
@@ -447,14 +547,28 @@ async function saveProduct() {
       }
     }
 
+    const sizes = $('productSizes').value.split(',').map(s => s.trim()).filter(Boolean);
+    const colors = $('productColors').value.split(',').map(s => s.trim()).filter(Boolean);
+
+    // ✅ تأكيد أن الـ stock يحتوي كل الألوان × المقاسات
+    const finalStock = {};
+    colors.forEach(c => {
+      sizes.forEach(s => {
+        const key = `${c}|${s}`;
+        finalStock[key] = currentStock[key] ?? 0;
+      });
+    });
+
     const product = {
+      id: id !== '' ? products[Number(id)]?.id : `p-${Date.now()}`,
       name,
       price: Number($('productPrice').value) || 0,
       oldPrice: Number($('productOldPrice').value) || 0,
       category: $('productCategory').value || 'عام',
       description: $('productDesc').value.trim(),
-      sizes: $('productSizes').value.split(',').map(s => s.trim()).filter(Boolean),
-      colors: $('productColors').value.split(',').map(s => s.trim()).filter(Boolean),
+      sizes,
+      colors,
+      stock: finalStock,
       images: imagePaths,
       image: imagePaths[0] || ''
     };
@@ -510,7 +624,7 @@ async function handleImagesUpload(files) {
   }
   const toRead = Array.from(files).slice(0, remaining);
   if (files.length > remaining) {
-    showToast('⚠️ تم أخذ أول ' + remaining + ' صور فقط (الحد ' + MAX_IMAGES + ')', 'error');
+    showToast('⚠️ تم أخذ أول ' + remaining + ' صور فقط', 'error');
   }
   for (const file of toRead) {
     const compressed = await compressImage(file);
@@ -519,6 +633,96 @@ async function handleImagesUpload(files) {
   }
 }
 
+// ═══ الطلبات ═══
+async function loadOrders() {
+  try {
+    const res = await fetch(`${API_URL}/orders`, {
+      headers: { 'Authorization': 'Bearer ' + ADMIN_TOKEN }
+    });
+    if (!res.ok) throw new Error('فشل جلب الطلبات');
+    const orders = await res.json();
+    renderOrders(orders);
+  } catch (e) {
+    console.error(e);
+    showToast('خطأ في جلب الطلبات: ' + e.message, 'error');
+  }
+}
+
+function getStatusText(status) {
+  return { pending: '⏳ قيد الانتظار', accepted: '✅ مقبول', rejected: '❌ مرفوض' }[status] || status;
+}
+
+function renderOrders(orders) {
+  const tbody = $('ordersTableBody');
+  const emptyMsg = $('emptyOrdersMsg');
+  if (!tbody) return;
+
+  if (!orders || orders.length === 0) {
+    tbody.innerHTML = '';
+    if (emptyMsg) emptyMsg.style.display = 'block';
+    return;
+  }
+  if (emptyMsg) emptyMsg.style.display = 'none';
+
+  tbody.innerHTML = orders.map((o, index) => `
+    <tr>
+      <td><strong>${index + 1}</strong></td>
+      <td style="font-size:11px;">${(o.createdAt || '').slice(0, 10)}</td>
+      <td>${o.customer?.name || '-'}</td>
+      <td>${o.customer?.phone || '-'}</td>
+      <td style="font-size:11px;">${o.customer?.city || ''} - ${o.customer?.address || ''}</td>
+      <td>
+        <div class="mini-items">
+          ${(o.items || []).map(item => `<p>• ${item.name} (${item.color || ''}/${item.size || ''}) × ${item.qty}</p>`).join('')}
+        </div>
+      </td>
+      <td><strong>${(o.total || 0).toLocaleString()} ل.س</strong></td>
+      <td><span class="status-badge status-${o.status}">${getStatusText(o.status)}</span></td>
+      <td>
+        <div class="actions-cell">
+          ${o.status === 'pending' ? `
+            <button class="btn-action btn-accept" onclick="acceptOrder('${o.id}')">✅ قبول</button>
+            <button class="btn-action btn-reject" onclick="rejectOrder('${o.id}')">❌ رفض</button>
+          ` : ''}
+          <button class="btn-action btn-whatsapp" onclick="window.open('https://wa.me/${(o.customer?.phone || '').replace(/\\D/g, '')}', '_blank')">📞</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.acceptOrder = async function(orderId) {
+  if (!confirm(`قبول الطلب #${orderId}؟\n\nسيتم إنقاص المخزون تلقائياً`)) return;
+  try {
+    const res = await fetch(`${API_URL}/orders/${orderId}/accept`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + ADMIN_TOKEN }
+    });
+    if (!res.ok) throw new Error('فشل قبول الطلب');
+    showToast('✅ تم قبول الطلب', 'success');
+    await loadOrders();
+    await loadAllData();
+  } catch (e) {
+    showToast('خطأ: ' + e.message, 'error');
+  }
+};
+
+window.rejectOrder = async function(orderId) {
+  if (!confirm(`رفض الطلب #${orderId}؟`)) return;
+  try {
+    const res = await fetch(`${API_URL}/orders/${orderId}/reject`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + ADMIN_TOKEN }
+    });
+    if (!res.ok) throw new Error('فشل رفض الطلب');
+    showToast('❌ تم رفض الطلب', 'success');
+    await loadOrders();
+  } catch (e) {
+    showToast('خطأ: ' + e.message, 'error');
+  }
+};
+
+// ═══ Toast ═══
 function showToast(msg, type = '') {
   const toast = document.createElement('div');
   toast.className = 'toast ' + type;
@@ -531,6 +735,7 @@ function showToast(msg, type = '') {
   }, 3000);
 }
 
+// ═══ التهيئة ═══
 function initAll() {
   initLogin();
 
@@ -539,10 +744,11 @@ function initAll() {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const tab = btn.dataset.tab;
-      ['settings','products','addProduct'].forEach(t => {
+      ['settings','products','addProduct','orders'].forEach(t => {
         const el = $('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
+      if (tab === 'orders') loadOrders();
     };
   });
 
@@ -550,6 +756,14 @@ function initAll() {
   if ($('addProductBtn')) $('addProductBtn').onclick = () => { resetProductForm(); openModal(); };
   if ($('saveProductBtn')) $('saveProductBtn').onclick = saveProduct;
   if ($('cancelProductBtn')) $('cancelProductBtn').onclick = closeModal;
+
+  // ✅ جدول المخزون
+  if ($('productSizes')) {
+    $('productSizes').oninput = renderStockTable;
+  }
+  if ($('addColorBtn')) $('addColorBtn').onclick = openColorModal;
+  if ($('saveColorBtn')) $('saveColorBtn').onclick = saveColor;
+  if ($('cancelColorBtn')) $('cancelColorBtn').onclick = closeColorModal;
 
   if ($('productImage')) {
     $('productImage').multiple = true;
