@@ -59,5 +59,51 @@
       "products/product-1798833070631-4.jpg"
     ],
     "image": "products/product-1798833063552-0.jpg"
+  },
+  {
+    "id": "p-1798838224201",
+    "name": "dftyh",
+    "price": 20,
+    "oldPrice": 0,
+    "category": "رجالي",
+    "description": "vbhjkjhg",
+    "sizes": [
+      "a",
+      "s",
+      "d",
+      "f"
+    ],
+    "colors": [
+      "a",
+      "s",
+      "d",
+      "f"
+    ],
+    "stock": {
+      "a|a": 5,
+      "a|s": 5,
+      "a|d": 5,
+      "a|f": 5,
+      "s|a": 5,
+      "s|s": 5,
+      "s|d": 5,
+      "s|f": 5,
+      "d|a": 5,
+      "d|s": 5,
+      "d|d": 5,
+      "d|f": 5,
+      "f|a": 5,
+      "f|s": 5,
+      "f|d": 5,
+      "f|f": 5
+    },
+    "images": [
+      "products/product-1798838215776-0.jpg",
+      "products/product-1798838217749-1.jpg",
+      "products/product-1798838219079-2.jpg",
+      "products/product-1798838220925-3.jpg",
+      "products/product-1798838222532-4.jpg"
+    ],
+    "image": "products/product-1798838215776-0.jpg"
   }
 ]
