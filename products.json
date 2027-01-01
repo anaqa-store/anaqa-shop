@@ -41,13 +41,34 @@
     "category": "رجالي",
     "description": "",
     "sizes": [
-      "1  2  3  4"
+      "a",
+      "s",
+      "d",
+      "f"
     ],
     "colors": [
-      "a  s  d  f"
+      "a",
+      "s",
+      "d",
+      "f"
     ],
     "stock": {
-      "a  s  d  f|1  2  3  4": 0
+      "a|a": 5,
+      "a|s": 5,
+      "a|d": 5,
+      "a|f": 5,
+      "s|a": 5,
+      "s|s": 5,
+      "s|d": 5,
+      "s|f": 5,
+      "d|a": 5,
+      "d|s": 5,
+      "d|d": 5,
+      "d|f": 5,
+      "f|a": 5,
+      "f|s": 5,
+      "f|d": 5,
+      "f|f": 5
     },
     "images": [
       "products/product-1798833063552-0.jpg",
