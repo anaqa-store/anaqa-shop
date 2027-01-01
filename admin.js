@@ -1,7 +1,5 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (مخزون + طلبات + API)
-// ✅ يقبل المسافة أو الفاصلة كفاصل
-// ✅ الأرقام إنجليزية دايماً (حتى لو المتصفح عربي)
+// admin.js — لوحة تحكم أناقة (حل جذري نهائي)
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +15,7 @@ const JPEG_QUALITY = 0.75;
 const API_URL = 'https://anaqa-api.wwwbaseel518.workers.dev';
 const ADMIN_TOKEN = 'Anaqa@API#2025';
 
-// ✅ دالة فصل ذكية (تقبل مسافة أو فاصلة أو فاصلة عربية أو نقطة)
+// ✅ فصل ذكي: مسافة أو فاصلة أو فاصلة عربية
 function splitList(str) {
   return String(str || '')
     .split(/[,،\s]+/)
@@ -30,7 +28,6 @@ function toEnglishDigits(str) {
   return String(str).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 }
 
-// ═══ إظهار/إخفاء ═══
 function forceShowPanel() {
   const lb = $('loginBox');
   const ap = $('adminPanel');
@@ -49,7 +46,6 @@ function forceShowLogin() {
   if (lo) lo.classList.add('hidden');
 }
 
-// ═══ الدخول ═══
 async function getLoginCredentials() {
   let user = STORE_CONFIG.adminUser;
   let pass = STORE_CONFIG.adminPassword;
@@ -170,7 +166,6 @@ function initLogin() {
   }
 }
 
-// ═══ تحميل البيانات ═══
 async function loadAllData() {
   try {
     const s = await fetch('settings.json?t=' + Date.now());
@@ -314,7 +309,6 @@ function getFirstImage(p) {
   return p.image || '';
 }
 
-// ═══ عرض المنتجات ═══
 function renderProducts() {
   const list = $('productsList');
   const count = $('productsCount');
@@ -356,9 +350,15 @@ function closeModal() {
   m.style.display = 'none';
 }
 
-// ═══ جدول المخزون ═══
 function getSizesFromInput() {
   return splitList($('productSizes')?.value);
+}
+
+// ✅ الألوان تُجمع من الحقل + من currentStock معاً
+function getAllColors() {
+  const fromInput = splitList($('productColors')?.value);
+  const fromStock = Object.keys(currentStock).map(k => k.split('|')[0]);
+  return [...new Set([...fromInput, ...fromStock])].filter(Boolean);
 }
 
 function renderStockTable() {
@@ -366,11 +366,7 @@ function renderStockTable() {
   if (!container) return;
 
   const sizes = getSizesFromInput();
-  const colors = Object.keys(currentStock).reduce((acc, key) => {
-    const color = key.split('|')[0];
-    if (!acc.includes(color)) acc.push(color);
-    return acc;
-  }, []);
+  const colors = getAllColors();
 
   if (sizes.length === 0) {
     container.innerHTML = '<p style="color:#999;font-size:12px;">أدخل المقاسات أولاً (بمسافات أو فواصل)</p>';
@@ -378,7 +374,7 @@ function renderStockTable() {
   }
 
   if (colors.length === 0) {
-    container.innerHTML = '<p style="color:#999;font-size:12px;">اضغط "إضافة لون جديد"</p>';
+    container.innerHTML = '<p style="color:#999;font-size:12px;">أضف الألوان أو اضغط "إضافة لون جديد"</p>';
     return;
   }
 
@@ -391,7 +387,7 @@ function renderStockTable() {
     sizes.forEach(size => {
       const key = `${color}|${size}`;
       const qty = toEnglishDigits(currentStock[key] ?? 0);
-      html += `<td><input type="number" value="${qty}" min="0" lang="en" dir="ltr" style="direction:ltr;text-align:center;" data-color="${color}" data-size="${size}" onchange="updateStock('${color}', '${size}', this.value)"></td>`;
+      html += `<td><input type="text" inputmode="numeric" value="${qty}" dir="ltr" lang="en" style="direction:ltr;text-align:center;width:50px;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:13px;" data-color="${color}" data-size="${size}" oninput="updateStock('${color}', '${size}', this.value)"></td>`;
     });
     html += `<td><button type="button" class="remove-color-btn" onclick="removeColor('${color}')">✕</button></td></tr>`;
   });
@@ -401,7 +397,8 @@ function renderStockTable() {
 }
 
 window.updateStock = function(color, size, value) {
-  currentStock[`${color}|${size}`] = Number(toEnglishDigits(value)) || 0;
+  const eng = toEnglishDigits(value).replace(/[^0-9]/g, '');
+  currentStock[`${color}|${size}`] = Number(eng) || 0;
 };
 
 window.removeColor = function(color) {
@@ -409,10 +406,12 @@ window.removeColor = function(color) {
   Object.keys(currentStock).forEach(key => {
     if (key.startsWith(color + '|')) delete currentStock[key];
   });
+  // احذفه من الحقل أيضاً
+  const colors = splitList($('productColors')?.value).filter(c => c !== color);
+  if ($('productColors')) $('productColors').value = colors.join(' ');
   renderStockTable();
 };
 
-// ═══ نافذة إضافة لون ═══
 function openColorModal() {
   const modal = $('colorModal');
   if (!modal) return;
@@ -435,7 +434,7 @@ function openColorModal() {
   container.innerHTML = sizes.map(s => `
     <div>
       <label style="margin-top:0; font-size:12px;">${s}</label>
-      <input type="number" id="newStock_${s}" value="5" min="0" lang="en" dir="ltr" style="direction:ltr;text-align:center;">
+      <input type="text" inputmode="numeric" id="newStock_${s}" value="5" dir="ltr" lang="en" style="direction:ltr;text-align:center;width:100%;padding:6px;border:1px solid #ddd;border-radius:6px;">
     </div>
   `).join('');
 }
@@ -455,16 +454,20 @@ function saveColor() {
   const sizes = getSizesFromInput();
   sizes.forEach(s => {
     const key = `${name}|${s}`;
-    if (currentStock[key] === undefined) {
-      currentStock[key] = Number(toEnglishDigits($(`newStock_${s}`)?.value)) || 0;
-    }
+    currentStock[key] = Number(toEnglishDigits($(`newStock_${s}`)?.value).replace(/[^0-9]/g, '')) || 0;
   });
+
+  // ✅ أضف اللون للحقل تلقائياً
+  const colors = splitList($('productColors')?.value);
+  if (!colors.includes(name)) {
+    colors.push(name);
+    if ($('productColors')) $('productColors').value = colors.join(' ');
+  }
 
   closeColorModal();
   renderStockTable();
 }
 
-// ═══ الصور ═══
 function renderImagePreview() {
   const box = $('imagePreview');
   if (!box) return;
@@ -485,7 +488,6 @@ window.removeImage = function(idx) {
   renderImagePreview();
 };
 
-// ═══ نموذج المنتج ═══
 function resetProductForm() {
   ['productId','productName','productPrice','productOldPrice','productDesc','productSizes','productColors'].forEach(id => {
     if ($(id)) $(id).value = '';
@@ -510,7 +512,15 @@ window.editProduct = function(index) {
   $('productColors').value = (p.colors || []).join(' ');
   $('productCategory').value = p.category || '';
   $('modalTitle').textContent = 'تعديل المنتج';
-  currentStock = p.stock ? { ...p.stock } : {};
+  
+  // ✅ تأكد من تطابق الألوان مع stock
+  currentStock = {};
+  if (p.stock) {
+    Object.keys(p.stock).forEach(key => {
+      currentStock[key] = Number(toEnglishDigits(p.stock[key])) || 0;
+    });
+  }
+  
   if (p.images && p.images.length) currentImages = [...p.images];
   else if (p.image) currentImages = [p.image];
   else currentImages = [];
@@ -559,21 +569,23 @@ async function saveProduct() {
     }
 
     const sizes = splitList($('productSizes').value);
-    const colors = splitList($('productColors').value);
+    const colors = getAllColors();
 
+    // ✅ بناء stock كامل لكل لون × مقاس
     const finalStock = {};
     colors.forEach(c => {
       sizes.forEach(s => {
         const key = `${c}|${s}`;
-        finalStock[key] = Number(toEnglishDigits(currentStock[key])) || 0;
+        const raw = currentStock[key];
+        finalStock[key] = Number(toEnglishDigits(raw).replace(/[^0-9]/g, '')) || 0;
       });
     });
 
     const product = {
       id: id !== '' ? products[Number(id)]?.id : `p-${Date.now()}`,
       name,
-      price: Number($('productPrice').value) || 0,
-      oldPrice: Number($('productOldPrice').value) || 0,
+      price: Number(toEnglishDigits($('productPrice').value)) || 0,
+      oldPrice: Number(toEnglishDigits($('productOldPrice').value)) || 0,
       category: $('productCategory').value || 'عام',
       description: $('productDesc').value.trim(),
       sizes,
@@ -643,7 +655,6 @@ async function handleImagesUpload(files) {
   }
 }
 
-// ═══ الطلبات ═══
 async function loadOrders() {
   try {
     const res = await fetch(`${API_URL}/orders`, {
@@ -732,7 +743,6 @@ window.rejectOrder = async function(orderId) {
   }
 };
 
-// ═══ Toast ═══
 function showToast(msg, type = '') {
   const toast = document.createElement('div');
   toast.className = 'toast ' + type;
@@ -745,7 +755,6 @@ function showToast(msg, type = '') {
   }, 3000);
 }
 
-// ═══ التهيئة ═══
 function initAll() {
   initLogin();
 
@@ -769,6 +778,9 @@ function initAll() {
 
   if ($('productSizes')) {
     $('productSizes').oninput = renderStockTable;
+  }
+  if ($('productColors')) {
+    $('productColors').oninput = renderStockTable;
   }
   if ($('addColorBtn')) $('addColorBtn').onclick = openColorModal;
   if ($('saveColorBtn')) $('saveColorBtn').onclick = saveColor;
