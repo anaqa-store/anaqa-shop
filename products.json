@@ -15,25 +15,6 @@
     "image": "products/product-1798752799401-0.jpg"
   },
   {
-    "name": "Fhxg",
-    "price": 200,
-    "oldPrice": 0,
-    "category": "رجالي",
-    "description": "",
-    "sizes": [
-      "1 2 3 4 5"
-    ],
-    "colors": [
-      "a a b w r"
-    ],
-    "images": [
-      "products/product-1798831846003-0.jpg",
-      "products/product-1798831848355-1.jpg",
-      "products/product-1798831850198-2.jpg"
-    ],
-    "image": "products/product-1798831846003-0.jpg"
-  },
-  {
     "id": "p-1798833072560",
     "name": "Fhxg",
     "price": 200,
