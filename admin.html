@@ -145,6 +145,12 @@ textarea { min-height: 80px; resize: vertical; }
 .btn-reject { background: #e74c3c; color: #fff; }
 .btn-whatsapp { background: #25D366; color: #fff; }
 .mini-items { text-align: right; font-size: 12px; color: #555; max-width: 220px; }
+
+/* ✅ قسم النسب التلقائية */
+.rate-section { margin-top: 24px; padding: 16px; background: #fff8f0; border-radius: 10px; border: 2px solid #f27a1a; }
+.rate-section h3 { color: #f27a1a; font-size: 16px; margin-bottom: 10px; }
+.rate-hint { font-size: 12px; color: #666; margin-top: 8px; line-height: 1.7; }
+.rate-hint strong { color: #f27a1a; }
 </style>
 </head>
 <body>
@@ -204,6 +210,31 @@ textarea { min-height: 80px; resize: vertical; }
         </div>
       </div>
       <p style="font-size:12px;color:#999;margin-top:6px;">ملاحظة: كلمة السر تُحفظ في settings.json على GitHub. التوكن هو الحماية الأساسية.</p>
+
+      <!-- ✅ قسم النسب التلقائية -->
+      <div class="rate-section">
+        <h3>🎯 النسب التلقائية للطلبات</h3>
+        <div class="form-grid">
+          <div>
+            <label>نسبة القبول التلقائي (%)</label>
+            <input type="number" id="settingAutoAccept" min="0" max="100" value="0" placeholder="0">
+          </div>
+          <div>
+            <label>نسبة الرفض التلقائي (%)</label>
+            <input type="number" id="settingAutoReject" min="0" max="100" value="0" placeholder="0">
+          </div>
+        </div>
+        <p class="rate-hint">
+          <strong>كيف تعمل؟</strong><br>
+          لما يجي طلب جديد، الـ Worker يختار رقم عشوائي بين 0 و 100:<br>
+          • إذا الرقم < نسبة القبول → <strong>قبول تلقائي</strong> (مع إنقاص المخزون)<br>
+          • إذا الرقم < (نسبة القبول + نسبة الرفض) → <strong>رفض تلقائي</strong><br>
+          • غير ذلك → يبقى <strong>قيد الانتظار</strong> (تتعامل معه يدوياً)<br>
+          <br>
+          <strong>مثال:</strong> قبول 50% + رفض 20% → 50% قبول تلقائي، 20% رفض تلقائي، 30% قيد الانتظار.<br>
+          <strong>ملاحظة:</strong> اتركهما 0 لتعطيل النظام (كل الطلبات تبقى قيد الانتظار).
+        </p>
+      </div>
 
       <button id="saveSettingsBtn" class="btn-save">💾 حفظ ونشر الإعدادات</button>
       <div id="statusMessage"></div>
