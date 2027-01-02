@@ -13,7 +13,7 @@ const MAX_WIDTH = 800;
 const JPEG_QUALITY = 0.75;
 
 const API_URL = 'https://anaqa-api.wwwbaseel518.workers.dev';
-const ADMIN_TOKEN = 'Anaqa@API#2025';
+const ADMIN_TOKEN = 'anaqa-admin-2027';
 
 // ✅ فصل ذكي: مسافة أو فاصلة أو فاصلة عربية
 function splitList(str) {
@@ -64,7 +64,10 @@ async function isTokenValid(token) {
   if (!token) return false;
   try {
     const r = await fetch('https://api.github.com/user', {
-      headers: { 'Authorization': 'token ' + token }
+      headers: {
+        'Authorization': 'token ' + token,
+        'User-Agent': 'anaqa-admin'
+      }
     });
     return r.ok;
   } catch (e) {
@@ -354,7 +357,6 @@ function getSizesFromInput() {
   return splitList($('productSizes')?.value);
 }
 
-// ✅ الألوان تُجمع من الحقل + من currentStock معاً
 function getAllColors() {
   const fromInput = splitList($('productColors')?.value);
   const fromStock = Object.keys(currentStock).map(k => k.split('|')[0]);
@@ -406,7 +408,6 @@ window.removeColor = function(color) {
   Object.keys(currentStock).forEach(key => {
     if (key.startsWith(color + '|')) delete currentStock[key];
   });
-  // احذفه من الحقل أيضاً
   const colors = splitList($('productColors')?.value).filter(c => c !== color);
   if ($('productColors')) $('productColors').value = colors.join(' ');
   renderStockTable();
@@ -457,7 +458,6 @@ function saveColor() {
     currentStock[key] = Number(toEnglishDigits($(`newStock_${s}`)?.value).replace(/[^0-9]/g, '')) || 0;
   });
 
-  // ✅ أضف اللون للحقل تلقائياً
   const colors = splitList($('productColors')?.value);
   if (!colors.includes(name)) {
     colors.push(name);
@@ -513,7 +513,6 @@ window.editProduct = function(index) {
   $('productCategory').value = p.category || '';
   $('modalTitle').textContent = 'تعديل المنتج';
   
-  // ✅ تأكد من تطابق الألوان مع stock
   currentStock = {};
   if (p.stock) {
     Object.keys(p.stock).forEach(key => {
@@ -571,7 +570,6 @@ async function saveProduct() {
     const sizes = splitList($('productSizes').value);
     const colors = getAllColors();
 
-    // ✅ بناء stock كامل لكل لون × مقاس
     const finalStock = {};
     colors.forEach(c => {
       sizes.forEach(s => {
