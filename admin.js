@@ -1,6 +1,6 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (v11)
-// مع إحصائيات الطلبات — بدون نسب تلقائية
+// admin.js — لوحة تحكم أناقة (v12)
+// مع إحصائيات + تصفير الطلبات
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -513,14 +513,14 @@ window.editProduct = function(index) {
   $('productColors').value = (p.colors || []).join(' ');
   $('productCategory').value = p.category || '';
   $('modalTitle').textContent = 'تعديل المنتج';
-  
+
   currentStock = {};
   if (p.stock) {
     Object.keys(p.stock).forEach(key => {
       currentStock[key] = Number(toEnglishDigits(p.stock[key])) || 0;
     });
   }
-  
+
   if (p.images && p.images.length) currentImages = [...p.images];
   else if (p.image) currentImages = [p.image];
   else currentImages = [];
@@ -655,7 +655,7 @@ async function handleImagesUpload(files) {
 }
 
 // ============================================
-// ✅ الطلبات + الإحصائيات
+// ✅ الطلبات + الإحصائيات + تصفير الطلبات
 // ============================================
 
 async function loadOrders() {
@@ -692,6 +692,48 @@ function updateStats(orders) {
   if ($('statRejected')) $('statRejected').textContent = rejected;
   if ($('statPending')) $('statPending').textContent = pending;
   if ($('statSales')) $('statSales').textContent = sales.toLocaleString();
+}
+
+// ✅ تصفير الطلبات
+async function clearOrders() {
+  const total = $('statTotal')?.textContent || '0';
+  const confirmMsg = `⚠️ تحذير!\n\nسيتم حذف جميع الطلبات (${total} طلب) نهائياً.\n\nلا يمكن التراجع عن هذه العملية.\n\nالمنتجات والمخزون والإعدادات لن تتأثر.\n\nهل أنت متأكد؟`;
+
+  if (!confirm(confirmMsg)) return;
+
+  const btn = $('clearOrdersBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري الحذف...';
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/admin/clear-orders`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + ADMIN_TOKEN }
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    console.log('Clear orders result:', data);
+
+    showToast(`✅ تم تصفير ${data.cleared || 0} طلب بنجاح`, 'success');
+
+    // تحديث الجدول والإحصائيات
+    await loadOrders();
+  } catch (e) {
+    console.error('Clear orders error:', e);
+    showToast('❌ خطأ في التصفير: ' + e.message, 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🗑️ تصفير الطلبات';
+    }
+  }
 }
 
 function getStatusText(status) {
@@ -800,6 +842,9 @@ function initAll() {
   if ($('addProductBtn')) $('addProductBtn').onclick = () => { resetProductForm(); openModal(); };
   if ($('saveProductBtn')) $('saveProductBtn').onclick = saveProduct;
   if ($('cancelProductBtn')) $('cancelProductBtn').onclick = closeModal;
+
+  // ✅ ربط زر تصفير الطلبات
+  if ($('clearOrdersBtn')) $('clearOrdersBtn').onclick = clearOrders;
 
   if ($('productSizes')) {
     $('productSizes').oninput = renderStockTable;
