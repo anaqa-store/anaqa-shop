@@ -146,11 +146,22 @@ textarea { min-height: 80px; resize: vertical; }
 .btn-whatsapp { background: #25D366; color: #fff; }
 .mini-items { text-align: right; font-size: 12px; color: #555; max-width: 220px; }
 
-/* ✅ قسم النسب التلقائية */
-.rate-section { margin-top: 24px; padding: 16px; background: #fff8f0; border-radius: 10px; border: 2px solid #f27a1a; }
-.rate-section h3 { color: #f27a1a; font-size: 16px; margin-bottom: 10px; }
-.rate-hint { font-size: 12px; color: #666; margin-top: 8px; line-height: 1.7; }
-.rate-hint strong { color: #f27a1a; }
+/* ✅ قسم الإحصائيات */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-card { background: #fff; border-radius: 10px; padding: 16px; text-align: center; border: 2px solid #eee; transition: 0.2s; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.stat-card .stat-icon { font-size: 28px; margin-bottom: 8px; }
+.stat-card .stat-value { font-size: 26px; font-weight: 800; color: #f27a1a; line-height: 1.2; }
+.stat-card .stat-label { font-size: 13px; color: #666; margin-top: 4px; font-weight: 600; }
+.stat-card.total { border-color: #f27a1a; }
+.stat-card.accepted { border-color: #27ae60; }
+.stat-card.accepted .stat-value { color: #27ae60; }
+.stat-card.rejected { border-color: #e74c3c; }
+.stat-card.rejected .stat-value { color: #e74c3c; }
+.stat-card.pending { border-color: #f39c12; }
+.stat-card.pending .stat-value { color: #f39c12; }
+.stat-card.sales { border-color: #16a085; }
+.stat-card.sales .stat-value { color: #16a085; font-size: 22px; }
 </style>
 </head>
 <body>
@@ -211,31 +222,6 @@ textarea { min-height: 80px; resize: vertical; }
       </div>
       <p style="font-size:12px;color:#999;margin-top:6px;">ملاحظة: كلمة السر تُحفظ في settings.json على GitHub. التوكن هو الحماية الأساسية.</p>
 
-      <!-- ✅ قسم النسب التلقائية -->
-      <div class="rate-section">
-        <h3>🎯 النسب التلقائية للطلبات</h3>
-        <div class="form-grid">
-          <div>
-            <label>نسبة القبول التلقائي (%)</label>
-            <input type="number" id="settingAutoAccept" min="0" max="100" value="0" placeholder="0">
-          </div>
-          <div>
-            <label>نسبة الرفض التلقائي (%)</label>
-            <input type="number" id="settingAutoReject" min="0" max="100" value="0" placeholder="0">
-          </div>
-        </div>
-        <p class="rate-hint">
-          <strong>كيف تعمل؟</strong><br>
-          لما يجي طلب جديد، الـ Worker يختار رقم عشوائي بين 0 و 100:<br>
-          • إذا الرقم < نسبة القبول → <strong>قبول تلقائي</strong> (مع إنقاص المخزون)<br>
-          • إذا الرقم < (نسبة القبول + نسبة الرفض) → <strong>رفض تلقائي</strong><br>
-          • غير ذلك → يبقى <strong>قيد الانتظار</strong> (تتعامل معه يدوياً)<br>
-          <br>
-          <strong>مثال:</strong> قبول 50% + رفض 20% → 50% قبول تلقائي، 20% رفض تلقائي، 30% قيد الانتظار.<br>
-          <strong>ملاحظة:</strong> اتركهما 0 لتعطيل النظام (كل الطلبات تبقى قيد الانتظار).
-        </p>
-      </div>
-
       <button id="saveSettingsBtn" class="btn-save">💾 حفظ ونشر الإعدادات</button>
       <div id="statusMessage"></div>
     </div>
@@ -253,6 +239,36 @@ textarea { min-height: 80px; resize: vertical; }
 
     <div id="tab-orders" class="card hidden">
       <h2>📋 الطلبات</h2>
+
+      <!-- ✅ الإحصائيات -->
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">إجمالي الطلبات</div>
+        </div>
+        <div class="stat-card accepted">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="statAccepted">0</div>
+          <div class="stat-label">مقبولة</div>
+        </div>
+        <div class="stat-card rejected">
+          <div class="stat-icon">❌</div>
+          <div class="stat-value" id="statRejected">0</div>
+          <div class="stat-label">مرفوضة</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-label">قيد الانتظار</div>
+        </div>
+        <div class="stat-card sales">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value" id="statSales">0</div>
+          <div class="stat-label">إجمالي المبيعات (ل.س)</div>
+        </div>
+      </div>
+
       <div class="orders-table-wrapper">
         <table class="orders-table">
           <thead>
@@ -306,7 +322,6 @@ textarea { min-height: 80px; resize: vertical; }
     <label>المقاسات (افصل بفاصلة)</label><input type="text" id="productSizes" placeholder="S, M, L, XL">
     <label>الألوان (افصل بفاصلة)</label><input type="text" id="productColors" placeholder="أسود, أبيض, أحمر">
 
-    <!-- ✅ جدول الكميات -->
     <div class="stock-section">
       <h4>📊 الكميات (لكل لون × مقاس)</h4>
       <div id="stockTableContainer"></div>
@@ -323,7 +338,6 @@ textarea { min-height: 80px; resize: vertical; }
   </div>
 </div>
 
-<!-- ✅ نافذة إضافة لون -->
 <div id="colorModal" class="hidden">
   <div class="modal-box">
     <h3>➕ إضافة لون جديد</h3>
