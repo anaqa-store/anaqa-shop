@@ -83,7 +83,7 @@ function ensureProductIds() {
 
 // ✅ قراءة المخزون لتركيبة (لون + مقاس)
 function getStock(product, color, size) {
-  if (!product.stock) return null; // مافيش stock → غير محدود
+  if (!product.stock) return null;
   const key = `${color || ''}|${size || ''}`;
   return product.stock[key] !== undefined ? product.stock[key] : 0;
 }
@@ -94,8 +94,9 @@ async function init() {
   $("logo").textContent = STORE_CONFIG.storeName;
   cartCurrencyEl.textContent = STORE_CONFIG.currency;
 
+  // ✅ 1) جلب الإعدادات من الـ API (KV)
   try {
-    const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/settings.json?t=${Date.now()}`);
+    const res = await fetch(`${API_URL}/settings?t=${Date.now()}`);
     if (res.ok) {
       const s = await res.json();
       if (s.whatsapp) STORE_CONFIG.whatsapp = s.whatsapp;
@@ -108,9 +109,9 @@ async function init() {
     }
   } catch (e) { console.log("استخدام الإعدادات الافتراضية"); }
 
-  // ✅ تحميل المنتجات من GitHub
+  // ✅ 2) جلب المنتجات من الـ API (KV) — مع stock محدث
   try {
-    const prodRes = await fetch(`https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.productsPath}?t=${Date.now()}`);
+    const prodRes = await fetch(`${API_URL}/products?t=${Date.now()}`);
     if (prodRes.ok) {
       const data = await prodRes.json();
       products = Array.isArray(data) ? data : [];
