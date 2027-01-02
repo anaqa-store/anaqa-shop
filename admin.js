@@ -1,5 +1,6 @@
 // ============================================
-// admin.js — لوحة تحكم أناقة (حل جذري نهائي)
+// admin.js — لوحة تحكم أناقة (v11)
+// مع إحصائيات الطلبات — بدون نسب تلقائية
 // ============================================
 
 const $ = (id) => document.getElementById(id);
@@ -15,7 +16,7 @@ const JPEG_QUALITY = 0.75;
 const API_URL = 'https://anaqa-api.wwwbaseel518.workers.dev';
 const ADMIN_TOKEN = 'anaqa-admin-2027';
 
-// ✅ فصل ذكي: مسافة أو فاصلة أو فاصلة عربية
+// ✅ فصل ذكي
 function splitList(str) {
   return String(str || '')
     .split(/[,،\s]+/)
@@ -371,12 +372,12 @@ function renderStockTable() {
   const colors = getAllColors();
 
   if (sizes.length === 0) {
-    container.innerHTML = '<p style="color:#999;font-size:12px;">أدخل المقاسات أولاً (بمسافات أو فواصل)</p>';
+    container.innerHTML = '<p style="color:#999;font-size:12px;">أدخل المقاسات أولاً</p>';
     return;
   }
 
   if (colors.length === 0) {
-    container.innerHTML = '<p style="color:#999;font-size:12px;">أضف الألوان أو اضغط "إضافة لون جديد"</p>';
+    container.innerHTML = '<p style="color:#999;font-size:12px;">أضف الألوان</p>';
     return;
   }
 
@@ -653,6 +654,10 @@ async function handleImagesUpload(files) {
   }
 }
 
+// ============================================
+// ✅ الطلبات + الإحصائيات
+// ============================================
+
 async function loadOrders() {
   try {
     const res = await fetch(`${API_URL}/orders`, {
@@ -661,10 +666,32 @@ async function loadOrders() {
     if (!res.ok) throw new Error('فشل جلب الطلبات');
     const orders = await res.json();
     renderOrders(orders);
+    updateStats(orders);
   } catch (e) {
     console.error(e);
     showToast('خطأ في جلب الطلبات: ' + e.message, 'error');
   }
+}
+
+// ✅ حساب وتحديث الإحصائيات
+function updateStats(orders) {
+  if (!orders) orders = [];
+
+  const total = orders.length;
+  const accepted = orders.filter(o => o.status === 'accepted').length;
+  const rejected = orders.filter(o => o.status === 'rejected').length;
+  const pending = orders.filter(o => o.status === 'pending').length;
+
+  // إجمالي المبيعات = مجموع total للطلبات المقبولة فقط
+  const sales = orders
+    .filter(o => o.status === 'accepted')
+    .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+  if ($('statTotal')) $('statTotal').textContent = total;
+  if ($('statAccepted')) $('statAccepted').textContent = accepted;
+  if ($('statRejected')) $('statRejected').textContent = rejected;
+  if ($('statPending')) $('statPending').textContent = pending;
+  if ($('statSales')) $('statSales').textContent = sales.toLocaleString();
 }
 
 function getStatusText(status) {
