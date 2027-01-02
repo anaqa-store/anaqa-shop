@@ -162,6 +162,11 @@ textarea { min-height: 80px; resize: vertical; }
 .stat-card.pending .stat-value { color: #f39c12; }
 .stat-card.sales { border-color: #16a085; }
 .stat-card.sales .stat-value { color: #16a085; font-size: 22px; }
+
+/* ✅ زر تصفير الطلبات */
+.orders-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.btn-clear-orders { background: #e74c3c; color: #fff; padding: 8px 16px; font-size: 13px; border-radius: 8px; }
+.btn-clear-orders:hover { background: #c0392b; }
 </style>
 </head>
 <body>
@@ -238,7 +243,10 @@ textarea { min-height: 80px; resize: vertical; }
     </div>
 
     <div id="tab-orders" class="card hidden">
-      <h2>📋 الطلبات</h2>
+      <div class="orders-header-row">
+        <h2 style="margin-bottom:0;">📋 الطلبات</h2>
+        <button id="clearOrdersBtn" class="btn-clear-orders">🗑️ تصفير الطلبات</button>
+      </div>
 
       <!-- ✅ الإحصائيات -->
       <div class="stats-grid">
